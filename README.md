@@ -8,7 +8,21 @@
 *Reconstruct Reality. Navigate Beyond.*
 
 Developed and extended by **TECH AVERIX** (Chennai Institute of Technology, Chennai) for **Namma Space — Techfest 2026–27, IIT Bombay**.  
-Built upon open-source photogrammetry, Gaussian Splatting, WebGL visualization, and Recast/Detour spatial navigation (see [Open-Source Acknowledgments](#open-source-acknowledgments) and [`NOTICE.md`](NOTICE.md)).
+Built upon open-source photogrammetry, Gaussian Splatting, WebGL visualization, and Recast/Detour spatial navigation (see [Open-Source Acknowledgments](#18-open-source-acknowledgments--licensing) and [`NOTICE.md`](NOTICE.md)).
+
+- **Live Public Web Showcase (Vercel):** **https://symbionex-r.vercel.app**
+- **Source Repository (GitHub):** **https://github.com/Sheikdharwish/SYMBIONEX-R**
+
+---
+
+### Two Operating Environments
+
+| Environment | Purpose | Where It Runs |
+| --- | --- | --- |
+| **Local Full Workstation (`python web_app.py`)** | Full smartphone video/photo upload, CUDA COLMAP SfM & PatchMatch Dense, OpenMVS meshing, Brush Gaussian Splatting, NavMesh generation, persistent disk POIs, map export, and Wi-Fi phone capture (`8443`) | Windows RTX Workstation (`http://127.0.0.1:8766/`) |
+| **Public Web Showcase (`https://symbionex-r.vercel.app`)** | Unauthenticated judge/visitor interactive access to authorized reconstructed 3D scenes (`deploy/vercel/`), Three.js GLB/Mesh & Spark Splat viewer, browser-side Recast & Detour WASM pathfinding, Fuse.js spatial POI search, indoor floor map, Walk Nav, and Static AR Companion | Vercel Edge CDN (`Root Directory: deploy/vercel`, browser-only WASM) |
+
+> **Honest Scope:** The public Vercel deployment executes 3D rendering, POI search, and Recast Detour routing entirely inside your browser via WebAssembly using exported scene bundles—**it does not execute native CUDA video reconstruction online** (new uploads/reconstructions run on the local GPU workstation or a separately hosted GPU worker backend; see [`docs/DEPLOYMENT_AND_AR.md`](docs/DEPLOYMENT_AND_AR.md)).
 
 ---
 
@@ -185,13 +199,20 @@ Defined in [`core/pipeline.py`](core/pipeline.py):
 
 ---
 
-## 12. Mobile AR Companion & Static Public Deployment
+## 12. Mobile AR Companion & Static Public Deployment (Vercel)
 
-- **Mobile AR Companion (`viewer/ar.html`):** Connects to `/api/scenes/<id>/ar` for shared POIs, walkable routes, reference marker persistence (`/api/scenes/<id>/ar/markers`), mobile camera feed, orientation compass HUD, and tracking-loss safety lock. **Validation status:** verified via API and browser tests; physical smartphone tracking in real indoor venues remains pending field testing.
-- **Static Public Deployment (`navigation/static_export.py`):** Export a self-contained static bundle runnable from any static HTTP host (GitHub Pages, Netlify, Cloudflare Pages) with zero Python backend required:
+- **Live Production Demo:** **https://symbionex-r.vercel.app** (`deploy/vercel/` published from `main`).
+- **Mobile AR Companion (`viewer/ar.html`):** Works both against the local Python API (`/api/scenes/<id>/ar`) and purely in-browser via `?static=1` using client-side Recast WASM routing, shared `pois.json` / `ar_markers.json`, indoor map overlay, compass orientation hook, and tracking-loss pause guard. **Validation status:** verified via API and headless Chrome tests; physical smartphone camera tracking in real indoor venues remains pending field testing.
+- **Static Public Exporter (`navigation/static_export.py`):** Packages one or more authorized scenes into a self-contained static site (`deploy/vercel/`) with zero runtime Python/GPU dependencies—generating lossless-geometry binary `.glb` web derivatives alongside `navmesh.bin`, sanitized `info.json`, `pois.json`, `scenes.json`, `vercel.json`, `branding/`, `licenses/`, and a public cloud dashboard without altering original `projects/` files:
   ```bash
+  # Publish authorized scene(s) to deploy/vercel with lossless binary GLB packaging
+  python -m navigation.static_export --scenes college_cit_20261130-182125 --out deploy/vercel
+
+  # Legacy single-scene syntax (backward compatible)
   python -m navigation.static_export <scene_id> dist_public
   ```
+- **Visitor POI Behaviour in Static Mode:** Published POIs load read-only from JSON; visitor POI edits in public mode persist strictly inside the visitor's browser `localStorage` and do not modify the shared GitHub repository.
+- See [`docs/DEPLOYMENT_AND_AR.md`](docs/DEPLOYMENT_AND_AR.md) and [`SYMBIONEX_R_DEPLOYMENT_REPORT.md`](SYMBIONEX_R_DEPLOYMENT_REPORT.md) for Vercel setup and optional cloud GPU reconstruction architecture.
 
 ---
 
@@ -202,11 +223,12 @@ SYMBIONEX-R/
 ├── branding/                  # Official SYMBIONEX-R logo assets, favicons & brand guidelines
 ├── capture/                   # Local HTTPS Wi-Fi phone capture server & scan guide UI
 ├── core/                      # Reconstruction pipeline, controller, caching, quality gate, SfM, MVS, Brush tiling
-├── docs/                      # Architecture, capture SOP, navigation, benchmarks, testing & competition docs
+├── deploy/vercel/             # Self-contained Vercel static deployment root (authorized public showcase + GLB + WASM)
+├── docs/                      # Architecture, capture SOP, navigation, benchmarks, deployment & competition docs
 ├── navigation/                # Recast/Detour NavMesh builder, 2D floor map gen, POIs, routing, static export
-├── tests/                     # 69 automated unit & contract tests + synthetic room fixture
+├── tests/                     # 70 automated unit & contract tests + synthetic & export fixtures
 ├── tools/                     # Downloaded Win64 COLMAP, OpenMVS, Brush & FFmpeg executables (gitignored)
-├── viewer/                    # Three.js + Spark 3D Studio, Recast Navigation JS modules, AR companion, QR page
+├── viewer/                    # Three.js + Spark 3D Studio, GLTFLoader, Recast Navigation JS/WASM modules, AR companion, QR page
 ├── web/                       # Redesigned Obsidian & Gold workstation UI, local WOFF2 fonts & logo emblem
 ├── app.py                     # PySide6 Windows desktop GUI
 ├── web_app.py                 # Local HTTP API, progressive job manager & static studio host
@@ -217,6 +239,7 @@ SYMBIONEX-R/
 ├── pyproject.toml             # Standardized Python project metadata (`symbionex-r`)
 ├── requirements.txt           # Core Python dependencies
 ├── README.md                  # Primary product documentation
+├── SYMBIONEX_R_DEPLOYMENT_REPORT.md # Measured GitHub & Vercel deployment audit report
 ├── LICENSE                    # Preserved upstream MIT license
 ├── THIRD_PARTY_LICENSES.md    # Complete third-party dependency & tool licenses
 ├── NOTICE.md                  # Provenance & TECH AVERIX extension disclosures
@@ -228,7 +251,7 @@ SYMBIONEX-R/
 
 ## 14. Measured Performance Benchmarks
 
-All benchmarks measured empirically on **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RAM · NVIDIA GeForce RTX 5050 Laptop GPU (8,151 MiB VRAM)** and recorded in [`performance_benchmarks.json`](performance_benchmarks.json):
+All benchmarks measured empirically on **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RAM · NVIDIA GeForce RTX 5050 Laptop GPU (8,151 MiB VRAM)** and summarized in [`docs/PERFORMANCE_BENCHMARKS.md`](docs/PERFORMANCE_BENCHMARKS.md):
 
 | Capture | Baseline (`high`) | Optimized **`ultra`** Fresh | Nav-Ready Mesh Time | Speedup (Mesh / Total) | NavMesh Verification |
 | --- | ---: | ---: | ---: | --- | --- |
@@ -244,8 +267,8 @@ All benchmarks measured empirically on **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RA
 ```bash
 python -m unittest discover -s tests -v
 ```
-- Verified **`69 / 69` automated tests** across `test_capture.py`, `test_core.py`, `test_navigation.py`, `test_optimization.py`, `test_web_app.py`, and `test_web_frontend.py`.
-- Cross-browser UI verified in headless Chrome Playwright across `1920×1080`, `1366×768`, and `390×844` (`0` console errors, `0` HTTP `>= 400` errors, `0` overflow).
+- Verified **`70 / 70` automated tests** across `test_capture.py`, `test_core.py`, `test_navigation.py`, `test_optimization.py`, `test_static_export.py`, `test_web_app.py`, and `test_web_frontend.py`.
+- Cross-browser UI and live unauthenticated Vercel deployment (`https://symbionex-r.vercel.app`) verified in headless Chrome Playwright (`0` console errors, `0` HTTP `>= 400` responses, `0` localhost requests, `0` mobile overflow).
 
 ---
 

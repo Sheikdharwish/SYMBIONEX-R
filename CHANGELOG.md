@@ -4,6 +4,17 @@ All notable engineering milestones in **SYMBIONEX-R** by **TECH AVERIX** are doc
 
 ---
 
+## [1.1.0] — 2026-12-01 · Public Cloud Showcase & Production Deployment
+
+### GitHub Repository & Vercel Production Delivery
+- Published source repository cleanly to **https://github.com/Sheikdharwish/SYMBIONEX-R** (`main` branch, preserving upstream attribution, licences, and omitting local captures/work/caches/secrets).
+- Extended [`navigation/static_export.py`](navigation/static_export.py) to support single-scene & multi-scene exports, metadata path sanitization, `vercel.json` / `scenes.json` / `ASSET_MANIFEST.json` generation, lossless-geometry binary `.glb` packaging for large Wavefront OBJs (`836,399` triangles in `49.35 MiB`), and a dedicated **Public Cloud Workstation Dashboard** (`deploy/vercel/index.html`) without modifying original `projects/` files.
+- Enabled `.glb`/`.spz` loading via vendored Three.js `GLTFLoader.js` inside [`viewer/index.html`](viewer/index.html), added browser-side Recast WASM static route computation to [`viewer/ar.html`](viewer/ar.html), and refined static-mode POI `localStorage` and UI hints in [`viewer/navigation/studio.js`](viewer/navigation/studio.js).
+- Added [`tests/test_static_export.py`](tests/test_static_export.py) (raising automated suite coverage to **`70 / 70`** passing tests).
+- Deployed and verified live production application on Vercel at **https://symbionex-r.vercel.app**.
+
+---
+
 ## [1.0.0] — 2026-11-30 · SYMBIONEX-R Studio Standardization & Ultra-Fast Engine
 
 ### Identity, Documentation & Repository Standardization

@@ -203,10 +203,10 @@ Defined in [`core/pipeline.py`](core/pipeline.py):
 
 - **Live Production Demo:** **https://symbionex-r.vercel.app** (`deploy/vercel/` published from `main`).
 - **Mobile AR Companion (`viewer/ar.html`):** Works both against the local Python API (`/api/scenes/<id>/ar`) and purely in-browser via `?static=1` using client-side Recast WASM routing, shared `pois.json` / `ar_markers.json`, indoor map overlay, compass orientation hook, and tracking-loss pause guard. **Validation status:** verified via API and headless Chrome tests; physical smartphone camera tracking in real indoor venues remains pending field testing.
-- **Static Public Exporter (`navigation/static_export.py`):** Packages one or more authorized scenes into a self-contained static site (`deploy/vercel/`) with zero runtime Python/GPU dependencies—generating lossless-geometry binary `.glb` web derivatives alongside `navmesh.bin`, sanitized `info.json`, `pois.json`, `scenes.json`, `vercel.json`, `branding/`, `licenses/`, and a public cloud dashboard without altering original `projects/` files:
+- **Static Public Exporter (`navigation/static_export.py`):** Packages authorized scenes into a self-contained static site (`deploy/vercel/` — currently **12 team-captured public scenes**, `176.68 MB` across `319` files, max single asset `29.40 MiB`) with zero runtime Python/GPU dependencies: converting large Wavefront OBJs into quantized binary `.glb` (`KHR_mesh_quantization`, `max_tex_dim=2048`) and compressing Gaussian Splat `.ply` files into `.spz` via Spark WASM alongside `navmesh.bin`, sanitized `info.json`, `pois.json`, `scenes.json`, `vercel.json`, `branding/`, `licenses/`, and a filterable Public Cloud Workstation dashboard without altering original `projects/` files:
   ```bash
-  # Publish authorized scene(s) to deploy/vercel with lossless binary GLB packaging
-  python -m navigation.static_export --scenes college_cit_20261130-182125 --out deploy/vercel
+  # Publish multiple authorized scenes with quantized GLB + SPZ optimization
+  python -m navigation.static_export --scenes college_cit_20261130-182125 test_1_20261130-174247 --out deploy/vercel
 
   # Legacy single-scene syntax (backward compatible)
   python -m navigation.static_export <scene_id> dist_public
@@ -226,7 +226,7 @@ SYMBIONEX-R/
 ├── deploy/vercel/             # Self-contained Vercel static deployment root (authorized public showcase + GLB + WASM)
 ├── docs/                      # Architecture, capture SOP, navigation, benchmarks, deployment & competition docs
 ├── navigation/                # Recast/Detour NavMesh builder, 2D floor map gen, POIs, routing, static export
-├── tests/                     # 70 automated unit & contract tests + synthetic & export fixtures
+├── tests/                     # 71 automated unit & contract tests + synthetic & export fixtures
 ├── tools/                     # Downloaded Win64 COLMAP, OpenMVS, Brush & FFmpeg executables (gitignored)
 ├── viewer/                    # Three.js + Spark 3D Studio, GLTFLoader, Recast Navigation JS/WASM modules, AR companion, QR page
 ├── web/                       # Redesigned Obsidian & Gold workstation UI, local WOFF2 fonts & logo emblem
@@ -267,8 +267,8 @@ All benchmarks measured empirically on **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RA
 ```bash
 python -m unittest discover -s tests -v
 ```
-- Verified **`70 / 70` automated tests** across `test_capture.py`, `test_core.py`, `test_navigation.py`, `test_optimization.py`, `test_static_export.py`, `test_web_app.py`, and `test_web_frontend.py`.
-- Cross-browser UI and live unauthenticated Vercel deployment (`https://symbionex-r.vercel.app`) verified in headless Chrome Playwright (`0` console errors, `0` HTTP `>= 400` responses, `0` localhost requests, `0` mobile overflow).
+- Verified **`71 / 71` automated tests** across `test_capture.py`, `test_core.py`, `test_navigation.py`, `test_optimization.py`, `test_static_export.py`, `test_web_app.py`, and `test_web_frontend.py`.
+- Cross-browser UI and live unauthenticated 12-scene Vercel deployment (`https://symbionex-r.vercel.app`) verified in headless Google Chrome and Microsoft Edge Playwright (`0` console errors, `0` HTTP `>= 400` responses, `0` localhost requests, `0` mobile overflow).
 
 ---
 

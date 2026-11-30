@@ -4,14 +4,17 @@ All notable engineering milestones in **SYMBIONEX-R** by **TECH AVERIX** are doc
 
 ---
 
-## [1.1.0] — 2026-12-01 · Public Cloud Showcase & Production Deployment
+## [1.1.0] — 2026-12-01 · 12-Scene Public Cloud Showcase & Production Deployment
 
 ### GitHub Repository & Vercel Production Delivery
-- Published source repository cleanly to **https://github.com/Sheikdharwish/SYMBIONEX-R** (`main` branch, preserving upstream attribution, licences, and omitting local captures/work/caches/secrets).
-- Extended [`navigation/static_export.py`](navigation/static_export.py) to support single-scene & multi-scene exports, metadata path sanitization, `vercel.json` / `scenes.json` / `ASSET_MANIFEST.json` generation, lossless-geometry binary `.glb` packaging for large Wavefront OBJs (`836,399` triangles in `49.35 MiB`), and a dedicated **Public Cloud Workstation Dashboard** (`deploy/vercel/index.html`) without modifying original `projects/` files.
-- Enabled `.glb`/`.spz` loading via vendored Three.js `GLTFLoader.js` inside [`viewer/index.html`](viewer/index.html), added browser-side Recast WASM static route computation to [`viewer/ar.html`](viewer/ar.html), and refined static-mode POI `localStorage` and UI hints in [`viewer/navigation/studio.js`](viewer/navigation/studio.js).
-- Added [`tests/test_static_export.py`](tests/test_static_export.py) (raising automated suite coverage to **`70 / 70`** passing tests).
-- Deployed and verified live production application on Vercel at **https://symbionex-r.vercel.app**.
+- Published source repository cleanly to **https://github.com/Sheikdharwish/SYMBIONEX-R** (`main` branch, preserving initial remote commit `fdceff82f8ebe425a7edf308be26fe1e67b5e4d8` and excluding private/hostel scenes, raw captures, caches, tools, and secrets).
+- Upgraded [`navigation/static_export.py`](navigation/static_export.py) to package **12 authorized team-captured scenes** (`176.68 MB` across `319` files, max single asset `29.402 MiB` under GitHub's `50 MiB` warning threshold) into `deploy/vercel/` without modifying original `projects/` files:
+  - Converts large Wavefront `.obj` meshes into `KHR_mesh_quantization` (`INT16`) binary `.glb` models preserving exact triangle counts with `2048px` max texture scaling (cutting Microsoft Edge decoded GPU texture pressure while retaining crisp visual detail).
+  - Compresses Gaussian Splat `.ply` captures (`6` hybrid scenes) ~10× into `.spz` (`0.38–8.08 MiB`) via vendored `@sparkjsdev/spark` WASM (`convert_ply_to_spz`).
+  - Generates defensive static placeholder navigation JSONs for scenes without prebuilt `navmesh.bin`/`ar_markers.json`, sanitized `info.json`, `scenes.json`, `ASSET_MANIFEST.json`, `vercel.json` (`Content-Security-Policy: frame-ancestors 'self'`, `application/wasm`, zero blanket SPA rewrites), and the searchable/filterable **Public Cloud Workstation Dashboard** (`All Scenes`, `Has 3D Splat`, `Has POIs`, `NavMesh Ready`, auto-previewing `test_1_20261130-174247` with iframe fallback CTA).
+- Enabled `.glb` & `.spz` loading via vendored Three.js `GLTFLoader.js` + Spark in [`viewer/index.html`](viewer/index.html), added browser-side Recast WASM static route computation to [`viewer/ar.html`](viewer/ar.html), and refined static-mode POI `localStorage` and UI hints in [`viewer/navigation/studio.js`](viewer/navigation/studio.js).
+- Added [`tests/test_static_export.py`](tests/test_static_export.py) (`71 / 71` passing automated tests).
+- Deployed and verified live 12-scene production showcase on Vercel at **https://symbionex-r.vercel.app** across both Google Chrome and Microsoft Edge.
 
 ---
 

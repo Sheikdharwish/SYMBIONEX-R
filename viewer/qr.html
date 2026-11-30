@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYMBIONEX-R · Capture with Phone</title>
+<link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
+<style>
+  :root { --bg: #101214; --ink: #F4F4F2; --dim: #858B94; --signal: #D6B574; --line: #30343A; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, sans-serif; padding: 24px; }
+  main { max-width: 420px; text-align: center; }
+  h1 { font-size: 22px; margin-bottom: 18px; letter-spacing: .04em; }
+  h1 b { color: var(--signal); }
+  #qr { background: #fff; padding: 16px; border-radius: 12px; display: inline-block; }
+  #qr img { display: block; width: 280px; height: 280px; image-rendering: pixelated; }
+  ol { text-align: left; margin: 22px 0 0 20px; color: var(--dim); }
+  ol li { margin-bottom: 8px; }
+  ol b { color: var(--ink); }
+  code { display: block; margin-top: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
+         word-break: break-all; font-size: 12px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1><b>●</b> SYMBIONEX-R · Capture with Phone</h1>
+  <div id="qr"></div>
+  <ol>
+    <li>Make sure your phone is on the <b>same Wi-Fi</b> as this PC.</li>
+    <li>Scan the QR code with your camera and open the link in <b>Chrome</b>.</li>
+    <li>On the "Your connection is not private" warning, tap <b>Advanced → Proceed</b>. The certificate was generated locally on this PC; no data leaves your network.</li>
+    <li>Grant camera and motion sensor permissions and follow the on-screen guide.</li>
+  </ol>
+  <code id="url"></code>
+</main>
+<script type="module">
+import qrcode from "/viewer/vendor/qrcode/qrcode.mjs";
+const url = new URLSearchParams(location.search).get("u") || "";
+document.getElementById("url").textContent = url;
+const qr = qrcode(0, "M");
+qr.addData(url);
+qr.make();
+document.getElementById("qr").innerHTML = qr.createImgTag(8, 0);
+</script>
+</body>
+</html>

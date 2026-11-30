@@ -1,0 +1,4 @@
+Local self-hosted WOFF2 fonts bundled for offline SYMBIONEX-R Studio execution:
+- Space Grotesk (latin 500, 600, 700) — SIL Open Font License 1.1 (@fontsource/space-grotesk v5.1.1)
+- Inter (latin 400, 500, 600) — SIL Open Font License 1.1 (@fontsource/inter v5.1.1)
+- JetBrains Mono (latin 400, 500) — SIL Open Font License 1.1 (@fontsource/jetbrains-mono v5.1.1)

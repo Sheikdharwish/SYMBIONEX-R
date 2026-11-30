@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "symbionex-r"
+version = "1.0.0"
+description = "AI-Catalyzed Spatial Intelligence & Extended Reality Ecosystem for real-world 3D reconstruction, spatial search, digital twins and indoor navigation."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "TECH AVERIX (Chennai Institute of Technology, Chennai)" }
+]
+keywords = [
+  "3d-reconstruction",
+  "spatial-intelligence",
+  "gaussian-splatting",
+  "photogrammetry",
+  "digital-twin",
+  "indoor-navigation",
+  "navmesh",
+  "recast-navigation",
+  "computer-vision",
+  "augmented-reality",
+  "extended-reality",
+  "threejs",
+  "colmap",
+  "openmvs",
+  "spatial-computing",
+  "techfest",
+  "namma-space",
+]
+dependencies = [
+  "PySide6>=6.7",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "Pillow>=10.0",
+  "cryptography>=42.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["core*", "navigation*", "capture*"]

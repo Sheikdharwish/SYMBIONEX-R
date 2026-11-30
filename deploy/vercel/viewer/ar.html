@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SYMBIONEX-R · Mobile AR Companion</title>
+<link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
+<style>
+  :root {
+    --bg: #0c0d10; --panel: #14161c; --line: #282b34; --ink: #ece8df; --dim: #928e85;
+    --signal: #ffb000; --ok: #5dd39e; --danger: #ff6b5b;
+    --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans); padding: 14px; display: grid; gap: 12px; max-width: 640px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .brand { font-weight: 800; letter-spacing: .06em; }
+  .brand b { color: var(--signal); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 700; }
+  select, input, button { font: inherit; color: var(--ink); background: #0e1015; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
+  button.primary { background: var(--signal); color: #111214; border-color: var(--signal); font-weight: 700; }
+  .warn { background: rgba(255, 176, 0, .14); border: 1px solid rgba(255, 176, 0, .45); border-radius: 6px; padding: 9px; font-size: 12px; color: #ffe399; }
+  .arrow-box { display: grid; place-items: center; padding: 16px; background: #0b0c10; border: 1px solid var(--line); border-radius: 8px; min-height: 150px; text-align: center; }
+  .arrow-glyph { font-size: 56px; color: var(--signal); line-height: 1; transition: transform .2s; }
+  canvas.map { width: 100%; height: 220px; background: #090a0d; border: 1px solid var(--line); border-radius: 6px; }
+  .kv { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--dim); }
+  .kv span:last-child { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>●</b> SYMBIONEX-R · MOBILE AR</div>
+  <span id="sceneBadge" style="font:11px var(--mono);color:var(--signal);">scene</span>
+</header>
+
+<div class="warn" id="arHonestyBanner">
+  Marker-based AR alignment uses registered venue coordinates and shared Detour routes. Camera WebXR / compass tracking requires physical device testing inside the captured venue; guidance pauses automatically if localization is lost.
+</div>
+
+<section class="card">
+  <div class="label">1. Venue &amp; Physical Marker Alignment</div>
+  <select id="markerSelect"><option value="">No registered reference markers</option></select>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" id="btnLocalize" class="primary">Localize at Selected Marker</button>
+    <button type="button" id="btnPauseTracking">Simulate Tracking Loss</button>
+    <button type="button" id="btnToggleSensors">Enable Orientation Sensor</button>
+  </div>
+  <div class="kv"><span>Localization State</span><span id="locState" style="color:var(--danger);">Unlocalized</span></div>
+  <div class="kv"><span>Current Pose (m)</span><span id="poseText">--</span></div>
+</section>
+
+<section class="card">
+  <div class="label">2. Destination Search (Shared Venue POIs)</div>
+  <input type="text" id="poiQuery" placeholder="Search POIs…">
+  <select id="poiSelect"></select>
+  <button type="button" id="btnRoute" class="primary">Compute Walkable AR Route</button>
+</section>
+
+<section class="card">
+  <div class="label">3. Floor-Aligned AR Guidance</div>
+  <div class="arrow-box">
+    <div id="arArrow" class="arrow-glyph">▲</div>
+    <div id="arInstruction" style="font-weight:700;margin-top:8px;">Localize &amp; select a destination</div>
+    <div id="arMeta" style="font:12px var(--mono);color:var(--dim);margin-top:4px;">--</div>
+  </div>
+  <canvas id="arMap" class="map"></canvas>
+</section>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "/viewer/vendor/three/three.module.js",
+    "@recast-navigation/core": "/viewer/vendor/recast/core.mjs",
+    "@recast-navigation/wasm": "/viewer/vendor/recast/recast-navigation.wasm.js"
+  }
+}
+</script>
+<script type="module">
+import { NavigationEngine } from "/viewer/navigation/nav-engine.js";
+
+const qs = new URLSearchParams(location.search);
+const sceneId = qs.get("scene") || "";
+const isStatic = qs.get("static") === "1";
+document.getElementById("sceneBadge").textContent = sceneId || "no-scene";
+
+let arData = null;
+let staticNav = null;
+let localized = false;
+let userPose = null; // { x, y, z, yawDeg }
+let activeRoute = null;
+let deviceHeadingOffset = 0;
+
+async function loadVenue() {
+  if (!sceneId) return;
+  if (!isStatic) {
+    try {
+      const resp = await fetch(`/api/scenes/${encodeURIComponent(sceneId)}/ar`, { cache: "no-store" });
+      if (resp.ok) {
+        arData = await resp.json();
+      }
+    } catch {}
+  }
+
+  if (!arData) {
+    const base = sceneId === "example:creatine-jar"
+      ? "/examples/creatine-jar"
+      : `/projects/${encodeURIComponent(sceneId)}`;
+    const getJ = async (u, fb = null) => { try { const r = await fetch(u, { cache: "no-store" }); return r.ok ? await r.json() : fb; } catch { return fb; } };
+    const metadata = await getJ(`${base}/navigation/navigation_metadata.json`);
+    let pois = (await getJ(`${base}/navigation/pois.json`, { pois: [] }))?.pois || [];
+    try {
+      const saved = localStorage.getItem(`symbionex_pois_${sceneId}`);
+      if (saved) pois = JSON.parse(saved);
+    } catch {}
+    const floor_regions = await getJ(`${base}/navigation/floor_regions.json`);
+    const markersJson = await getJ(`${base}/navigation/ar_markers.json`, { markers: [] });
+    arData = {
+      scene_id: sceneId,
+      metadata,
+      pois,
+      floor_regions,
+      ar_markers: markersJson?.markers || [],
+      urls: {
+        floor_map_url: `${base}/navigation/floor_map.png`,
+        navmesh_url: `${base}/navigation/navmesh.bin`,
+      },
+      _staticBase: base,
+    };
+    if (metadata?.status === "ready") {
+      try {
+        staticNav = new NavigationEngine();
+        await staticNav.loadFromUrl(`${base}/navigation/navmesh.bin`);
+      } catch (err) {
+        console.warn("Static AR NavMesh load warning:", err);
+      }
+    }
+  }
+
+  const mSel = document.getElementById("markerSelect");
+  const markers = arData.ar_markers || [];
+  if (markers.length) {
+    mSel.innerHTML = markers.map((m, i) => `<option value="${i}">${m.label} (${m.physical_width_m}m @ ${m.world_position.join(", ")})</option>`).join("");
+  }
+  renderPoiOptions("");
+  drawMap();
+}
+
+function renderPoiOptions(filter) {
+  const q = filter.trim().toLowerCase();
+  const pois = (arData?.pois || []).filter((p) =>
+    !q || p.name.toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q)
+  );
+  const pSel = document.getElementById("poiSelect");
+  pSel.innerHTML = pois.length
+    ? pois.map((p) => `<option value="${p.id}">${p.name} (${p.category})</option>`).join("")
+    : `<option value="">No matching POIs</option>`;
+}
+
+document.getElementById("poiQuery").oninput = (e) => renderPoiOptions(e.target.value);
+
+document.getElementById("btnLocalize").onclick = () => {
+  const markers = arData?.ar_markers || [];
+  const idx = Number(document.getElementById("markerSelect").value);
+  if (markers[idx]) {
+    const m = markers[idx];
+    userPose = { x: m.world_position[0], y: arData.metadata?.floor?.floor_y ?? m.world_position[1], z: m.world_position[2], yawDeg: m.world_yaw_deg || 0 };
+  } else {
+    const reg = (arData?.floor_regions?.regions || []).find((r) => r.walkable);
+    if (!reg) return;
+    userPose = {
+      x: 0.5 * (reg.bounds_min[0] + reg.bounds_max[0]),
+      y: reg.median_y,
+      z: 0.5 * (reg.bounds_min[2] + reg.bounds_max[2]),
+      yawDeg: 0,
+    };
+  }
+  localized = true;
+  updateHud();
+};
+
+document.getElementById("btnPauseTracking").onclick = () => {
+  localized = !localized;
+  updateHud();
+};
+
+document.getElementById("btnToggleSensors").onclick = async () => {
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    try { await DeviceOrientationEvent.requestPermission(); } catch {}
+  }
+  window.addEventListener("deviceorientation", (ev) => {
+    if (!localized || ev.alpha == null || !userPose) return;
+    userPose.yawDeg = (360 - ev.alpha + deviceHeadingOffset) % 360;
+    updateHud();
+  });
+};
+
+document.getElementById("btnRoute").onclick = async () => {
+  if (!localized || !userPose) {
+    document.getElementById("arInstruction").textContent = "Pause: Localize at a registered marker first.";
+    return;
+  }
+  const pid = document.getElementById("poiSelect").value;
+  const poi = (arData?.pois || []).find((p) => p.id === pid);
+  if (!poi) return;
+  const end = poi.approach || poi.anchor;
+  if (staticNav && staticNav.isReady()) {
+    const res = staticNav.computeRoute(
+      { x: userPose.x, y: userPose.y, z: userPose.z },
+      { x: end[0], y: end[1], z: end[2] },
+      poi.name
+    );
+    activeRoute = res.success
+      ? {
+          success: true,
+          waypoints: res.waypoints,
+          distance_m: Number(res.distanceM.toFixed(2)),
+          estimated_time_s: Number(res.estimatedTimeS.toFixed(1)),
+          instructions: (res.instructions || []).map((s) => ({
+            ...s,
+            distance_m: Number((s.distanceM ?? 0).toFixed(2)),
+          })),
+        }
+      : { success: false, error: res.error || "No walkable route found" };
+    updateHud();
+    return;
+  }
+  if (isStatic || arData?._staticBase) {
+    activeRoute = { success: false, error: "Navigation mesh not initialized for static routing." };
+    updateHud();
+    return;
+  }
+  const resp = await fetch(`/api/scenes/${encodeURIComponent(sceneId)}/route`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      start: [userPose.x, userPose.y, userPose.z],
+      end,
+      destination_name: poi.name,
+    }),
+  });
+  activeRoute = await resp.json();
+  updateHud();
+};
+
+function updateHud() {
+  const st = document.getElementById("locState");
+  if (!localized || !userPose) {
+    st.textContent = "Paused / Unlocalized";
+    st.style.color = "var(--danger)";
+    document.getElementById("arArrow").style.opacity = "0.25";
+    document.getElementById("arInstruction").textContent = "Tracking paused — re-align against reference marker";
+    drawMap();
+    return;
+  }
+  st.textContent = "Localized (Marker Frame)";
+  st.style.color = "var(--ok)";
+  document.getElementById("poseText").textContent = `${userPose.x.toFixed(2)}, ${userPose.y.toFixed(2)}, ${userPose.z.toFixed(2)} (${Math.round(userPose.yawDeg)}°)`;
+  document.getElementById("arArrow").style.opacity = "1";
+
+  if (activeRoute?.success && activeRoute.waypoints?.length >= 2) {
+    const wp1 = activeRoute.waypoints[1];
+    const bearingRad = Math.atan2(wp1.x - userPose.x, -(wp1.z - userPose.z));
+    const relDeg = (bearingRad * 180) / Math.PI - userPose.yawDeg;
+    document.getElementById("arArrow").style.transform = `rotate(${relDeg.toFixed(1)}deg)`;
+    document.getElementById("arInstruction").textContent = activeRoute.instructions?.[0]?.text || "Follow path";
+    document.getElementById("arMeta").textContent = `Total route: ${activeRoute.distance_m} m · ETA ~${Math.ceil(activeRoute.estimated_time_s)}s`;
+  } else if (activeRoute && !activeRoute.success) {
+    document.getElementById("arInstruction").textContent = activeRoute.error || "No walkable route found";
+  }
+  drawMap();
+}
+
+function drawMap() {
+  const c = document.getElementById("arMap");
+  const ctx = c.getContext("2d");
+  c.width = c.clientWidth || 320;
+  c.height = c.clientHeight || 220;
+  ctx.fillStyle = "#090a0d";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const proj = arData?.metadata?.map?.projection;
+  if (!proj) return;
+  const imgUrl = arData?.urls?.floor_map_url;
+  const drawOverlay = () => {
+    const worldW = proj.width * proj.resolution_m;
+    const worldH = proj.height * proj.resolution_m;
+    const scale = Math.min((c.width * 0.9) / worldW, (c.height * 0.9) / worldH);
+    const ox = (c.width - worldW * scale) / 2;
+    const oz = (c.height - worldH * scale) / 2;
+    const toPx = (wx, wz) => [ox + (wx - proj.origin_x) * scale, oz + (wz - proj.origin_z) * scale];
+    if (activeRoute?.waypoints?.length >= 2) {
+      ctx.strokeStyle = "#ffb000";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      activeRoute.waypoints.forEach((p, i) => {
+        const [px, py] = toPx(p.x, p.z);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+    if (userPose) {
+      const [ux, uy] = toPx(userPose.x, userPose.z);
+      ctx.fillStyle = localized ? "#5dd39e" : "#ff6b5b";
+      ctx.beginPath();
+      ctx.arc(ux, uy, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  if (imgUrl) {
+    const img = new Image();
+    img.onload = () => {
+      const worldW = proj.width * proj.resolution_m;
+      const worldH = proj.height * proj.resolution_m;
+      const scale = Math.min((c.width * 0.9) / worldW, (c.height * 0.9) / worldH);
+      const ox = (c.width - worldW * scale) / 2;
+      const oz = (c.height - worldH * scale) / 2;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, ox, oz, worldW * scale, worldH * scale);
+      drawOverlay();
+    };
+    img.src = imgUrl;
+  } else {
+    drawOverlay();
+  }
+}
+
+loadVenue();
+</script>
+</body>
+</html>

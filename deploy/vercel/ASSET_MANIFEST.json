@@ -1,0 +1,171 @@
+{
+  "product": "SYMBIONEX-R",
+  "team": "TECH AVERIX",
+  "generated_at": "2026-11-30T18:49:06+00:00",
+  "web_optimized": true,
+  "scene_count": 1,
+  "scenes": [
+    {
+      "scene_id": "college_cit_20261130-182125",
+      "display_name": "CIT Campus \u2014 Reconstructed Corridor & Hall",
+      "quality": "Normal",
+      "triangles": 836399,
+      "registered": 300,
+      "frames": 300,
+      "size_m": [
+        29.55,
+        28.88,
+        2.31
+      ],
+      "walkable_area_m2": 87.125,
+      "walkable_regions": 3,
+      "poi_count": 2,
+      "pois": [
+        {
+          "id": "poi_e22e8d7c",
+          "name": "kaveri",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_4468669e",
+          "name": "Register office",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
+      "splat_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=college_cit_20261130-182125&static=1",
+      "floor_map_url": "/projects/college_cit_20261130-182125/navigation/floor_map.png",
+      "total_bytes": 51856550,
+      "total_mb": 49.45,
+      "glb_optimization": {
+        "triangles": 836399,
+        "vertices": 418494,
+        "glb_bytes": 51743184,
+        "source_obj_bytes": 106713824,
+        "bounds_min": [
+          -29.514963150024414,
+          -0.5095260143280029,
+          -10.097722053527832
+        ],
+        "bounds_max": [
+          4.499538898468018,
+          2.776546001434326,
+          22.165424346923828
+        ]
+      }
+    }
+  ],
+  "file_count": 187,
+  "total_bytes": 62907482,
+  "total_size_mb": 59.99,
+  "largest_assets": [
+    {
+      "path": "projects/college_cit_20261130-182125/output/model.glb",
+      "type": "glb",
+      "bytes": 51743184,
+      "mb": 49.346
+    },
+    {
+      "path": "viewer/vendor/spark/spark.module.js",
+      "type": "js",
+      "bytes": 2881309,
+      "mb": 2.748
+    },
+    {
+      "path": "viewer/vendor/three/three.core.js",
+      "type": "js",
+      "bytes": 1403455,
+      "mb": 1.338
+    },
+    {
+      "path": "viewer/vendor/recast/recast-worker-bundle.mjs",
+      "type": "mjs",
+      "bytes": 1273193,
+      "mb": 1.214
+    },
+    {
+      "path": "viewer/vendor/recast/recast-navigation.wasm-compat.js",
+      "type": "js",
+      "bytes": 1013548,
+      "mb": 0.967
+    },
+    {
+      "path": "viewer/vendor/three/three.module.js",
+      "type": "js",
+      "bytes": 603113,
+      "mb": 0.575
+    },
+    {
+      "path": "viewer/vendor/recast/recast-navigation.wasm.js",
+      "type": "js",
+      "bytes": 560115,
+      "mb": 0.534
+    },
+    {
+      "path": "viewer/vendor/recast/recast-navigation.wasm.wasm",
+      "type": "wasm",
+      "bytes": 340097,
+      "mb": 0.324
+    },
+    {
+      "path": "branding/logo.png",
+      "type": "png",
+      "bytes": 151379,
+      "mb": 0.144
+    },
+    {
+      "path": "viewer/vendor/three/addons/loaders/GLTFLoader.js",
+      "type": "js",
+      "bytes": 114739,
+      "mb": 0.109
+    },
+    {
+      "path": "viewer/vendor/spark/assets/worker-D5xrpgfn.js.map",
+      "type": "map",
+      "bytes": 106806,
+      "mb": 0.102
+    },
+    {
+      "path": "viewer/vendor/spark/assets/worker-D4QoimE1.js.map",
+      "type": "map",
+      "bytes": 106696,
+      "mb": 0.102
+    },
+    {
+      "path": "viewer/vendor/three/addons/loaders/FBXLoader.js",
+      "type": "js",
+      "bytes": 104876,
+      "mb": 0.1
+    },
+    {
+      "path": "viewer/vendor/recast/core.mjs",
+      "type": "mjs",
+      "bytes": 102681,
+      "mb": 0.098
+    },
+    {
+      "path": "viewer/vendor/three/addons/controls/ArcballControls.js",
+      "type": "js",
+      "bytes": 86910,
+      "mb": 0.083
+    }
+  ],
+  "limits_check": {
+    "max_single_file_bytes": 51743184,
+    "under_github_50mib_warning": true,
+    "under_github_100mib_hard": true,
+    "under_vercel_hobby_cli_100mb": true
+  }
+}

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYMBIONEX-R · Public Spatial Intelligence &amp; 3D Studio</title>
+<meta name="description" content="SYMBIONEX-R by TECH AVERIX — Interactive 3D digital twin explorer with browser-side Recast WebAssembly pathfinding, POI spatial search, and indoor navigation.">
+<link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
+<link rel="stylesheet" href="/web/styles.css">
+<style>
+  .cloud-note { background: rgba(214, 181, 116, 0.08); border: 1px solid rgba(214, 181, 116, 0.3); border-radius: var(--radius-md); padding: 11px 12px; font-size: 12.2px; line-height: 1.5; color: var(--text-secondary); }
+  .cloud-note strong { color: var(--gold); }
+  .cap-list { display: grid; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .cap-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 9px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+  .cap-state-live { color: var(--success); font: 500 11px var(--font-mono); }
+  .cap-state-local { color: var(--gold); font: 500 11px var(--font-mono); }
+  .poi-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .poi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-default); background: var(--bg-surface-2); color: var(--text-primary); font-size: 12px; text-decoration: none; cursor: pointer; }
+  .poi-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .floormap-thumb { width: 100%; max-height: 160px; object-fit: contain; background: #0c0d10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 4px; }
+  .cli-box { font: 11.5px/1.45 var(--font-mono); background: #0b0d10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 9px 10px; color: var(--text-secondary); overflow-x: auto; }
+  .pub-footer { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-muted); }
+  .pub-footer a { color: var(--text-secondary); text-decoration: none; }
+  .pub-footer a:hover { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="studio-shell">
+  <header class="studio-header" role="banner">
+    <div class="brand-cluster">
+      <div class="brand-mark">
+        <img src="/web/assets/symbionex-logo.png" alt="SYMBIONEX-R logo" width="44" height="44" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <div class="brand-row">
+          <h1 class="brand-name">SYMBIONEX<span class="brand-accent">-R</span></h1>
+          <span class="brand-tagline">Reconstruct Reality. Navigate Beyond.</span>
+        </div>
+        <div class="brand-descriptor">
+          AI-Catalyzed Spatial Intelligence &amp; Extended Reality Ecosystem · <span class="pipe-tag">PUBLIC CLOUD EDITION</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-status" aria-label="Deployment and runtime status">
+      <div class="meta-pill" title="Verified competition team">TECH AVERIX · Namma Space 2026–27</div>
+      <div class="meta-pill">1 Published Scene · 60.0 MB Bundle</div>
+      <div class="status-pill ok" aria-live="polite">Browser WASM Active (Recast · Three.js · Fuse.js)</div>
+    </div>
+  </header>
+
+  <main class="workstation-grid">
+    <!-- Left Rail: Cloud Runtime Capabilities, Active Scene Controls & Local Engine Guide -->
+    <aside class="config-rail" aria-label="Public runtime controls and architecture">
+      <section class="panel" aria-labelledby="headingCloud">
+        <div class="panel-head">
+          <h2 id="headingCloud" class="section-title">
+            <span class="section-index">01</span>
+            <span>Public Spatial Runtime</span>
+          </h2>
+        </div>
+        <p class="section-sub">Explore team-captured 3D digital twins directly in your browser without Python, CUDA, or local tools installed.</p>
+
+        <div class="cap-list">
+          <div class="cap-row"><span>Textured 3D Reconstruction Viewer</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Recast &amp; Detour WASM Pathfinding</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Fuse.js POI Search &amp; Floor Map</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Collision-Aware Walk Nav (WASD)</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Mobile AR Companion (Static)</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Video / Image CUDA Reconstruction</span><span class="cap-state-local">LOCAL GPU</span></div>
+        </div>
+
+        <div class="cloud-note">
+          <strong>Honest Architecture Note:</strong> New smartphone video-to-3D reconstruction runs COLMAP CUDA, OpenMVS, and Brush on a local RTX GPU workstation (<code>python web_app.py</code>) or dedicated GPU backend. This public Vercel deployment serves authorized reconstructed digital twins for interactive 3D inspection and browser-side WebAssembly navigation. Visitor POI additions stay in your browser <code>localStorage</code> and do not alter shared published files.
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="headingInspector">
+        <div class="panel-head">
+          <h2 id="headingInspector" class="section-title">
+            <span class="section-index">02</span>
+            <span>Active Scene Inspector</span>
+          </h2>
+        </div>
+        <div id="activeSceneSummary" class="section-sub">Select a scene from the Spatial Library or launch directly below.</div>
+        <div id="activePoiChips" class="poi-chip-row"></div>
+        <img id="activeFloorMap" class="floormap-thumb" alt="Indoor floor map preview" style="display:none;">
+        <div class="row" id="activeQuickActions"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="headingLocalRun">
+        <div class="panel-head">
+          <h2 id="headingLocalRun" class="section-title">
+            <span class="section-index">03</span>
+            <span>Run Full Pipeline Locally</span>
+          </h2>
+        </div>
+        <p class="section-sub">To upload new indoor videos and generate fresh 3D digital twins with CUDA acceleration:</p>
+        <div class="cli-box">git clone https://github.com/Sheikdharwish/SYMBIONEX-R.git<br>python setup_tools.py<br>python web_app.py --port 8766</div>
+        <div class="row">
+          <a class="btn btn-compact" href="https://github.com/Sheikdharwish/SYMBIONEX-R" target="_blank" rel="noopener">GitHub Repository ↗</a>
+          <a class="btn btn-compact" href="/licenses/THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener">Open-Source Licences</a>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace: Embedded Interactive Studio + Published Scene Library -->
+    <div class="workspace-stage">
+      <section class="viewer-card" aria-label="Spatial 3D Preview">
+        <div class="viewer-head">
+          <div class="viewer-title-group">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span class="viewer-title-text" id="viewerTitle">Spatial Preview</span>
+            <span class="viewer-mode-badge active" id="viewerModeBadge">Interactive Studio</span>
+          </div>
+          <div class="row">
+            <a id="viewerArLink" class="btn btn-compact" href="#" target="_blank" rel="noopener" style="display:none;">Mobile AR ↗</a>
+            <a id="viewerExternal" class="btn primary btn-compact" href="/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&amp;scene=college_cit_20261130-182125&amp;static=1" target="_blank" rel="noopener" style="display:inline-flex;">Open Fullscreen ↗</a>
+          </div>
+        </div>
+
+        <div id="viewerContainer" class="viewer-container">
+          <div class="viewer-empty" id="viewerEmpty">
+            <div class="viewer-empty-inner">
+              <h3>Loading SYMBIONEX-R Spatial Environment…</h3>
+              <p>Initializing Three.js renderer and Recast Navigation WebAssembly.</p>
+            </div>
+          </div>
+          <iframe id="viewerFrame" class="viewer-frame" title="SYMBIONEX-R 3D Spatial Navigation Studio"></iframe>
+        </div>
+      </section>
+
+      <section class="library-panel" aria-labelledby="headingLibrary">
+        <div class="library-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="headingLibrary" class="section-title">
+              <span class="section-index">04</span>
+              <span>Published Spatial Library</span>
+            </h2>
+            <span id="projCountBadge" class="meta-pill">Loading…</span>
+          </div>
+          <div class="library-tools-right">
+            <div class="search-wrap">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="projFilter" class="search-input" type="search" placeholder="Filter published scenes or POIs…" aria-label="Filter published scenes or POIs">
+            </div>
+          </div>
+        </div>
+
+        <div id="projList" class="proj-list" role="region" aria-label="Published reconstructed environments">
+          <div class="section-sub">Loading published spatial scenes…</div>
+        </div>
+
+        <footer class="pub-footer">
+          <span>SYMBIONEX-R · Developed &amp; extended by <strong>TECH AVERIX</strong> (Chennai Institute of Technology) · Powered by Three.js, Spark, Recast Detour WASM &amp; Fuse.js.</span>
+          <span>
+            <a href="/licenses/LICENSE" target="_blank" rel="noopener">MIT License</a> ·
+            <a href="/licenses/NOTICE.md" target="_blank" rel="noopener">NOTICE</a> ·
+            <a href="/licenses/AUTHORS.md" target="_blank" rel="noopener">Authors</a>
+          </span>
+        </footer>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let publishedScenes = [];
+
+function loadSceneInFrame(url, title, badgeLabel, arUrl) {
+  if (!url) return;
+  $("viewerEmpty").style.display = "none";
+  const frame = $("viewerFrame");
+  frame.style.display = "block";
+  frame.src = url;
+  $("viewerTitle").textContent = title || "Spatial Preview";
+  $("viewerModeBadge").textContent = badgeLabel || "Studio / NavMesh";
+  $("viewerExternal").href = url;
+  $("viewerExternal").style.display = "inline-flex";
+  if (arUrl) {
+    $("viewerArLink").href = arUrl;
+    $("viewerArLink").style.display = "inline-flex";
+  }
+}
+
+function makeSpecTag(text, cls) {
+  const s = document.createElement("span");
+  s.className = cls ? `spec-tag ${cls}` : "spec-tag";
+  s.textContent = text;
+  return s;
+}
+
+function setActiveInspector(sc) {
+  if (!sc) return;
+  const infoParts = [];
+  if (sc.triangles) infoParts.push(`${Number(sc.triangles).toLocaleString()} triangles`);
+  if (sc.registered && sc.frames) infoParts.push(`${sc.registered}/${sc.frames} registered cameras`);
+  if (sc.walkable_area_m2) infoParts.push(`${sc.walkable_area_m2} m² walkable floor`);
+  if (Array.isArray(sc.size_m)) infoParts.push(`${sc.size_m.join(" × ")} m`);
+  $("activeSceneSummary").textContent = `${sc.display_name} — ${infoParts.join(" · ")}`;
+
+  const chips = $("activePoiChips");
+  chips.innerHTML = "";
+  for (const poi of (sc.pois || [])) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "poi-chip";
+    btn.textContent = `Navigate → ${poi.name}`;
+    btn.onclick = () => {
+      const u = `${sc.studio_viewer_url}&poi=${encodeURIComponent(poi.id)}`;
+      loadSceneInFrame(u, `${sc.display_name} · Route to ${poi.name}`, "POI Route", sc.ar_url);
+    };
+    chips.appendChild(btn);
+  }
+
+  const mapEl = $("activeFloorMap");
+  if (sc.floor_map_url) {
+    mapEl.src = sc.floor_map_url;
+    mapEl.style.display = "block";
+  } else {
+    mapEl.style.display = "none";
+  }
+
+  const qRow = $("activeQuickActions");
+  qRow.innerHTML = "";
+  const actions = [
+    ["Walk Nav Mode", `${sc.studio_viewer_url}&mode=walk`, "primary", "Walk Nav"],
+    ["Full Indoor Map", `${sc.studio_viewer_url}&mode=map`, "", "Indoor Map"],
+  ];
+  if (sc.splat_viewer_url) actions.push(["3D Gaussian Splat", sc.splat_viewer_url, "", "3DGS Splat"]);
+  for (const [label, url, cls, badge] of actions) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `btn-compact ${cls}`.trim();
+    b.textContent = label;
+    b.onclick = () => loadSceneInFrame(url, `${sc.display_name} · ${label}`, badge, sc.ar_url);
+    qRow.appendChild(b);
+  }
+}
+
+function renderScenes() {
+  const list = $("projList");
+  list.innerHTML = "";
+  const q = ($("projFilter").value || "").trim().toLowerCase();
+  const filtered = q
+    ? publishedScenes.filter((s) => {
+        const hay = [s.scene_id, s.display_name, ...(s.pois || []).map((p) => p.name)].join(" ").toLowerCase();
+        return hay.includes(q);
+      })
+    : publishedScenes;
+
+  $("projCountBadge").textContent = `${filtered.length} scene${filtered.length === 1 ? "" : "s"}`;
+  if (!filtered.length) {
+    list.innerHTML = '<div class="section-sub">No published scenes match your filter.</div>';
+    return;
+  }
+
+  for (const sc of filtered) {
+    const card = document.createElement("article");
+    card.className = "proj-item";
+
+    const top = document.createElement("div");
+    top.className = "proj-top";
+    const idBlock = document.createElement("div");
+    idBlock.className = "proj-id-block";
+    idBlock.innerHTML = `
+      <div class="proj-thumb" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"/><path d="M12 12L20 6.5M12 12L4 6.5M12 12V22"/></svg>
+      </div>
+      <div class="proj-title-wrap">
+        <div class="proj-name">${sc.display_name}</div>
+        <div class="proj-subline">${sc.scene_id} · ${(sc.formats || []).join(" + ")}</div>
+      </div>`;
+    const badge = document.createElement("span");
+    badge.className = "kind-badge";
+    badge.textContent = sc.quality || "Published";
+    top.appendChild(idBlock);
+    top.appendChild(badge);
+    card.appendChild(top);
+
+    const meta = document.createElement("div");
+    meta.className = "proj-meta";
+    if (sc.triangles) meta.appendChild(makeSpecTag(`${Number(sc.triangles).toLocaleString()} tris`));
+    if (sc.registered && sc.frames) meta.appendChild(makeSpecTag(`${sc.registered}/${sc.frames} cams`));
+    if (sc.has_navigation) meta.appendChild(makeSpecTag(`NavMesh ${sc.walkable_area_m2 || ""} m²`.trim(), "nav-ok"));
+    if (sc.poi_count) meta.appendChild(makeSpecTag(`${sc.poi_count} POI${sc.poi_count === 1 ? "" : "s"}`));
+    if (sc.total_mb) meta.appendChild(makeSpecTag(`${sc.total_mb} MB`));
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "proj-actions";
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "primary btn-compact";
+    openBtn.textContent = "Open Studio";
+    openBtn.onclick = () => {
+      setActiveInspector(sc);
+      loadSceneInFrame(sc.studio_viewer_url, `${sc.display_name} · SYMBIONEX-R Studio`, "Studio / NavMesh", sc.ar_url);
+    };
+    actions.appendChild(openBtn);
+
+    if (sc.model_viewer_url) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = sc.splat_viewer_url ? "View Mesh" : `View ${sc.mesh_format || "GLB"}`;
+      b.onclick = () => {
+        setActiveInspector(sc);
+        loadSceneInFrame(sc.model_viewer_url, `${sc.display_name} · ${sc.model_file}`, "3D Mesh", sc.ar_url);
+      };
+      actions.appendChild(b);
+    }
+    if (sc.splat_viewer_url) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = "View Splat";
+      b.onclick = () => {
+        setActiveInspector(sc);
+        loadSceneInFrame(sc.splat_viewer_url, `${sc.display_name} · Gaussian Splat`, "3DGS Splat", sc.ar_url);
+      };
+      actions.appendChild(b);
+    }
+    if (sc.ar_url) {
+      const a = document.createElement("a");
+      a.className = "btn ghost btn-compact";
+      a.href = sc.ar_url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Mobile AR ↗";
+      actions.appendChild(a);
+    }
+    card.appendChild(actions);
+    list.appendChild(card);
+  }
+}
+
+async function boot() {
+  try {
+    const resp = await fetch("/scenes.json", { cache: "no-store" });
+    const data = await resp.json();
+    publishedScenes = data.scenes || [];
+    renderScenes();
+    if (publishedScenes.length) {
+      const first = publishedScenes[0];
+      setActiveInspector(first);
+      loadSceneInFrame(first.studio_viewer_url, `${first.display_name} · SYMBIONEX-R Studio`, "Studio / NavMesh", first.ar_url);
+    }
+  } catch (err) {
+    $("projList").innerHTML = `<div class="err-text" style="display:block;">Failed to load scenes.json: ${err.message}</div>`;
+  }
+}
+
+$("projFilter").oninput = renderScenes;
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYMBIONEX-R · Spatial Intelligence &amp; 3D Studio</title>
+<link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
+<link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<div class="studio-shell">
+  <!-- Global Workstation Header -->
+  <header class="studio-header" role="banner">
+    <div class="brand-cluster">
+      <div class="brand-mark">
+        <img src="/web/assets/symbionex-logo.png" alt="SYMBIONEX-R logo" width="44" height="44" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <div class="brand-row">
+          <h1 class="brand-name">SYMBIONEX<span class="brand-accent">-R</span></h1>
+          <span class="brand-tagline">Reconstruct Reality. Navigate Beyond.</span>
+        </div>
+        <div class="brand-descriptor">
+          AI-Catalyzed Spatial Intelligence &amp; Extended Reality Studio · <span class="pipe-tag">VIDEO &amp; IMAGES → 3D NAVIGATION</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-status" aria-label="Workspace and engine status">
+      <div id="sysBadge" class="meta-pill" style="display:none;" title="Detected local reconstruction hardware"></div>
+      <div id="modeBadge" class="meta-pill" title="Active pipeline configuration">Mesh + Splat · Ultra-Fast</div>
+      <div id="toolStatus" class="status-pill" aria-live="polite">Checking engines…</div>
+    </div>
+  </header>
+
+  <!-- Workstation Dual-Pane Body -->
+  <main class="workstation-grid">
+    <!-- Left Configuration & Operations Rail -->
+    <aside class="config-rail" aria-label="Reconstruction input and configuration">
+      <!-- 01 — Import Capture -->
+      <section class="panel" aria-labelledby="headingImport">
+        <div class="panel-head">
+          <h2 id="headingImport" class="section-title">
+            <span class="section-index">01</span>
+            <span>Import Capture</span>
+          </h2>
+          <button type="button" id="btnClear" class="ghost btn-compact" style="display:none;" aria-label="Clear selected files">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
+        <p class="section-sub">Import real-world smartphone footage or photographs to reconstruct an interactive spatial environment.</p>
+
+        <div id="dropZone" class="drop" role="region" aria-label="Capture media drop zone" tabindex="0">
+          <div class="drop-icon-box" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="drop-title">Drop video or photo batch here</div>
+          <div class="drop-sub">
+            Video: <code>.mp4 .mov .m4v .avi .mkv .webm</code><br>
+            Images: <code>.jpg .jpeg .png .webp</code> (min <span id="minPhotosText">8</span> photos)
+          </div>
+          <div class="pick-row">
+            <button type="button" id="btnPickVideo">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/></svg>
+              <span>Select Video</span>
+            </button>
+            <button type="button" id="btnPickPhotos">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+              <span>Select Images (8+)</span>
+            </button>
+          </div>
+          <input id="anyInput" type="file" accept=".mp4,.mov,.m4v,.avi,.mkv,.webm,.jpg,.jpeg,.png,.webp,video/*,image/*" multiple hidden>
+          <input id="videoInput" type="file" accept=".mp4,.mov,.m4v,.avi,.mkv,.webm,video/*" hidden>
+          <input id="photosInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" multiple hidden>
+        </div>
+
+        <div id="fileSummary" class="file-summary" aria-live="polite">
+          <div class="file-summary-head">
+            <span id="fileSummaryTitle" class="file-summary-title">No files selected</span>
+            <span id="fileSummarySize" class="file-summary-size"></span>
+          </div>
+          <div id="thumbStrip" class="thumb-strip" aria-hidden="true"></div>
+          <div id="fileList" class="file-list"></div>
+          <div id="fileWarn" class="warn-text" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- 02..04 — Reconstruction Settings & Action -->
+      <section class="panel" aria-labelledby="headingRecon">
+        <div class="panel-head">
+          <h2 id="headingRecon" class="section-title">
+            <span class="section-index">02</span>
+            <span>Reconstruction</span>
+          </h2>
+        </div>
+
+        <!-- Output Configuration -->
+        <div class="field-group">
+          <div class="group-label">Output Configuration</div>
+          <div class="output-grid">
+            <label class="chk-card" for="optMesh">
+              <span class="chk-card-top">
+                <input type="checkbox" id="optMesh" checked>
+                <span>Textured Mesh</span>
+              </span>
+              <span class="chk-card-desc">Structural geometry for navigation, measurements and 3D apps (<code>model.obj</code>).</span>
+            </label>
+            <label class="chk-card" for="optSplat">
+              <span class="chk-card-top">
+                <input type="checkbox" id="optSplat" checked>
+                <span>Gaussian Splat</span>
+              </span>
+              <span class="chk-card-desc">Photorealistic spatial visualization reconstructed from imagery (<code>splat.ply</code>).</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quality Preset -->
+        <div class="field-group">
+          <div class="group-label">03 · Reconstruction Quality</div>
+          <div class="seg seg-grid" id="qualityGroup" role="group" aria-label="Reconstruction quality">
+            <button type="button" data-q="ultra" class="active" aria-pressed="true">Ultra-Fast</button>
+            <button type="button" data-q="normal" aria-pressed="false">Balanced</button>
+            <button type="button" data-q="high" aria-pressed="false">Max Quality</button>
+            <button type="button" data-q="fast" aria-pressed="false">Fast Preview</button>
+          </div>
+          <div id="qualityHint" class="hint-line">recommended · quality-preserving keyframes &amp; tuned CUDA/MVS</div>
+        </div>
+
+        <!-- Resource Configuration -->
+        <div class="field-group">
+          <div class="group-label">04 · Resource Settings</div>
+          <div class="seg" id="resourceGroup" role="group" aria-label="CPU and system resource allocation">
+            <button type="button" data-res="dedicated" class="active" aria-pressed="true">Dedicated Mode</button>
+            <button type="button" data-res="responsive" aria-pressed="false">Responsive PC</button>
+          </div>
+          <div id="resourceHint" class="hint-line">Prioritizes workstation cores and normal scheduling for fastest throughput.</div>
+          <div class="check-stack">
+            <div class="check-row">
+              <label class="chk" for="optCache">
+                <input type="checkbox" id="optCache" checked>
+                <span>Reuse cache</span>
+              </label>
+              <div class="check-sub">Reuses matching keyframes, camera poses, and dense point clouds across runs.</div>
+            </div>
+            <div class="check-row">
+              <label class="chk" for="optProgressive">
+                <input type="checkbox" id="optProgressive" checked>
+                <span>Open Mesh before Splat finishes</span>
+              </label>
+              <div class="check-sub">Launches Nav-Ready OBJ preview immediately while Gaussian Splat trains in background.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced Settings -->
+        <details id="advPanel" class="adv-panel" open>
+          <summary>
+            <span>Advanced Spatial Parameters</span>
+            <svg class="icon icon-sm chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="adv-body">
+            <div class="height-row">
+              <label for="optHeight" style="color:var(--text-secondary);">Camera height</label>
+              <input type="number" id="optHeight" value="1.5" min="0.1" max="500" step="0.1">
+              <span class="hint-line">m (room ≈ 1.5 · tabletop ≈ 0.3)</span>
+            </div>
+            <label class="chk" for="optKeep">
+              <input type="checkbox" id="optKeep">
+              <span>Keep intermediate files (COLMAP/OpenMVS work directory)</span>
+            </label>
+          </div>
+        </details>
+
+        <!-- Primary Action -->
+        <div class="cta-row">
+          <button type="button" id="btnStart" class="primary btn-generate" disabled>
+            <span class="cta-main">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>
+              <span>Generate 3D Environment</span>
+            </span>
+            <span id="ctaSub" class="cta-sub">Mesh + Splat · Ultra-Fast</span>
+          </button>
+          <button type="button" id="btnStop" class="danger" style="display:none; width:100%; min-height:44px;">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+            <span>Stop Pipeline</span>
+          </button>
+        </div>
+
+        <div id="errBox" class="err-text" style="display:none;" role="alert" aria-live="assertive"></div>
+
+        <!-- Progress & Telemetry -->
+        <div class="progress-wrap" aria-label="Reconstruction progress">
+          <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barTrack">
+            <div id="barFill" class="bar-fill"></div>
+          </div>
+          <div class="stage-line">
+            <span id="stageLabel" aria-live="polite">Ready.</span>
+            <span id="stageMeta">0%</span>
+          </div>
+
+          <div id="telemetryPanel" class="telemetry-panel">
+            <div class="tel-row">
+              <span id="telStages">Stages: --</span>
+              <span id="telCams">Frames: --</span>
+            </div>
+            <div class="tel-row">
+              <span id="telHw">CPU -- · GPU -- · RAM -- · VRAM --</span>
+              <span id="telEta">ETA: collecting telemetry…</span>
+            </div>
+            <div id="telProgressiveRow" class="tel-progressive">
+              <span class="tel-ready-msg" id="telProgMsg">OBJ Mesh + Navigation Ready (Splat still training…)</span>
+              <button type="button" id="btnOpenPartialViewer" class="primary btn-compact">Open Nav-Ready 3D Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Processing Console -->
+        <div id="consoleBox" class="console-box">
+          <div class="console-head">
+            <span class="console-title">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>Pipeline Console</span>
+            </span>
+            <div class="console-actions">
+              <button type="button" id="btnCopyLogs" class="ghost" title="Copy visible console output">Copy</button>
+              <button type="button" id="btnConsoleSize" class="ghost" title="Expand or collapse console">Expand</button>
+            </div>
+          </div>
+          <pre id="logBox" class="log" aria-label="Processing logs"></pre>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Spatial Workspace -->
+    <div class="workspace-stage">
+      <!-- Primary Centerpiece: Spatial Preview -->
+      <section class="viewer-card" aria-label="Spatial 3D Preview">
+        <div class="viewer-head">
+          <div class="viewer-title-group">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span class="viewer-title-text" id="viewerTitle">Spatial Preview</span>
+            <span class="viewer-mode-badge" id="viewerModeBadge">Idle</span>
+          </div>
+          <div class="row">
+            <a id="viewerExternal" class="btn btn-compact" href="#" target="_blank" rel="noopener" style="display:none;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              <span>Open Fullscreen</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="viewerContainer" class="viewer-container">
+          <div class="viewer-empty" id="viewerEmpty">
+            <div class="viewer-empty-inner">
+              <div class="viewer-empty-frame" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                  <path d="M18 4L30 11V25L18 32L6 25V11L18 4Z" stroke="#646A73" stroke-width="1.4"/>
+                  <path d="M18 18L30 11M18 18L6 11M18 18V32" stroke="#D6B574" stroke-width="1.5"/>
+                  <path d="M2 27L8 23.5M18 35V29M34 27L28 23.5" stroke="#42474F" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>Your environment starts here.</h3>
+              <p>Import a video or photographs to reconstruct a real-world 3D space, or open a saved scene in the Spatial Library below.</p>
+            </div>
+          </div>
+          <iframe id="viewerFrame" class="viewer-frame" title="3D Spatial Model Viewer"></iframe>
+        </div>
+
+        <div class="outputs-box" id="outputsBox">
+          <div class="outputs-bar">
+            <span id="resultStats" class="result-stats">Model ready</span>
+            <div class="row">
+              <button type="button" id="btnViewObj" class="btn-compact" style="display:none;">View Mesh</button>
+              <button type="button" id="btnViewSplat" class="btn-compact" style="display:none;">View Splat</button>
+              <button type="button" id="btnViewGeom" class="btn-compact" style="display:none;">View Geometry</button>
+              <button type="button" id="btnToMesh" class="btn-compact" style="display:none;">Convert to OBJ Mesh</button>
+              <button type="button" id="btnToGeom" class="btn-compact" style="display:none;">Extract Geometry OBJ</button>
+              <a id="btnDownloadZip" class="btn primary btn-compact" href="#" style="display:none;">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Bundle (.zip)</span>
+              </a>
+            </div>
+          </div>
+          <div class="file-chips" id="outputFiles"></div>
+        </div>
+      </section>
+
+      <!-- Lower Workspace: Spatial Library -->
+      <section class="library-panel" aria-labelledby="headingLibrary">
+        <div class="library-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="headingLibrary" class="section-title">
+              <span class="section-index">05</span>
+              <span>Spatial Library</span>
+            </h2>
+            <span id="projCountBadge" class="meta-pill">Loading…</span>
+          </div>
+          <div class="library-tools-right">
+            <div class="search-wrap">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="projFilter" class="search-input" type="search" placeholder="Filter reconstructed scenes…" aria-label="Filter reconstructed scenes">
+            </div>
+            <button type="button" id="btnRefreshProjects" class="btn-compact">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="projList" class="proj-list" role="region" aria-label="Saved reconstructed environments">
+          <div class="section-sub">Loading spatial environments…</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const VIDEO_EXT = new Set([".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"]);
+const PHOTO_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const QUALITY_HINTS = {
+  ultra: "recommended · quality-preserving keyframes & tuned CUDA/MVS",
+  normal: "balanced · full-coverage frames + 1280px GPU MVS",
+  high: "original maximum quality fallback (1600px dense + RefineMesh)",
+  fast: "preview · rapid low-cost draft before full reconstruction",
+};
+const QUALITY_SHORT = {
+  ultra: "Ultra-Fast",
+  normal: "Balanced",
+  high: "Max Quality",
+  fast: "Fast Preview",
+};
+const RESOURCE_HINTS = {
+  dedicated: "Prioritizes workstation cores and normal scheduling for fastest throughput.",
+  responsive: "Caps CPU thread share and lowers process priority to keep desktop apps snappy.",
+};
+
+const $ = (id) => document.getElementById(id);
+
+let selectedFiles = [];
+let selectedKind = null;
+let selectedQuality = "ultra";
+let selectedResourceMode = "dedicated";
+let activeJobId = null;
+let logOffset = 0;
+let pollTimer = null;
+let pollErrors = 0;
+let minPhotos = 8;
+let progressiveOpenedForJob = null;
+let cachedProjects = [];
+let previewObjectUrls = [];
+
+function extOf(name) {
+  const i = name.lastIndexOf(".");
+  return i >= 0 ? name.slice(i).toLowerCase() : "";
+}
+
+function fmtSize(bytes) {
+  if (bytes >= 1e9) return (bytes / 1e9).toFixed(2) + " GB";
+  if (bytes >= 1e6) return (bytes / 1e6).toFixed(1) + " MB";
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  return String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function parseProjectStamp(name) {
+  const m = /(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(name || "");
+  if (!m) return null;
+  return `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`;
+}
+
+function syncModeBadges() {
+  const m = $("optMesh").checked;
+  const s = $("optSplat").checked;
+  const out = m && s ? "Mesh + Splat" : (m ? "Textured Mesh" : (s ? "Gaussian Splat" : "No Output"));
+  const qLabel = QUALITY_SHORT[selectedQuality] || selectedQuality;
+  const text = `${out} · ${qLabel}`;
+  $("modeBadge").textContent = text;
+  $("ctaSub").textContent = text;
+}
+
+function revokeThumbUrls() {
+  for (const url of previewObjectUrls) {
+    try { URL.revokeObjectURL(url); } catch {}
+  }
+  previewObjectUrls = [];
+}
+
+function setError(msg) {
+  const el = $("errBox");
+  if (!msg) {
+    el.style.display = "none";
+    el.textContent = "";
+  } else {
+    el.style.display = "block";
+    el.textContent = msg;
+  }
+}
+
+function loadViewer(url, title, badgeLabel) {
+  if (!url) return;
+  $("viewerEmpty").style.display = "none";
+  const frame = $("viewerFrame");
+  frame.style.display = "block";
+  frame.src = url;
+  $("viewerTitle").textContent = title || "Spatial Preview";
+  const badge = $("viewerModeBadge");
+  if (badgeLabel) {
+    badge.textContent = badgeLabel;
+  } else if (url.includes("nav") || (title || "").includes("Studio") || (title || "").includes("Nav-Ready")) {
+    badge.textContent = "Studio / NavMesh";
+  } else if (url.includes("splat.ply")) {
+    badge.textContent = "3DGS Splat";
+  } else if (url.includes("primitives.obj")) {
+    badge.textContent = "Geometry";
+  } else {
+    badge.textContent = "OBJ Mesh";
+  }
+  badge.classList.add("active");
+  const ext = $("viewerExternal");
+  ext.href = url;
+  ext.style.display = "inline-flex";
+}
+
+function setSelection(fileList) {
+  setError("");
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  let hasVideo = false;
+  let hasPhoto = false;
+  const unsupported = [];
+  for (const f of files) {
+    const ext = extOf(f.name);
+    if (VIDEO_EXT.has(ext)) hasVideo = true;
+    else if (PHOTO_EXT.has(ext)) hasPhoto = true;
+    else unsupported.push(f.name);
+  }
+
+  if (unsupported.length) {
+    setError("Unsupported file type: " + unsupported.slice(0, 5).join(", "));
+    return;
+  }
+  if (hasVideo && hasPhoto) {
+    setError("Please select either 1 video OR a batch of images, not both together.");
+    return;
+  }
+  if (hasVideo && files.length > 1) {
+    setError("Please select only 1 video file.");
+    return;
+  }
+
+  selectedFiles = files;
+  selectedKind = hasVideo ? "video" : "photos";
+
+  revokeThumbUrls();
+  const strip = $("thumbStrip");
+  strip.innerHTML = "";
+  strip.classList.remove("show");
+  if (selectedKind === "photos") {
+    const previewCount = Math.min(files.length, 8);
+    for (let i = 0; i < previewCount; i++) {
+      try {
+        const u = URL.createObjectURL(files[i]);
+        previewObjectUrls.push(u);
+        const img = document.createElement("img");
+        img.className = "thumb-item";
+        img.src = u;
+        img.alt = files[i].name;
+        img.loading = "lazy";
+        strip.appendChild(img);
+      } catch {}
+    }
+    if (previewObjectUrls.length) strip.classList.add("show");
+  }
+
+  const totalBytes = files.reduce((a, f) => a + f.size, 0);
+  $("fileSummary").classList.add("show");
+  $("btnClear").style.display = "inline-flex";
+  $("fileSummaryTitle").textContent = selectedKind === "video"
+    ? `Video: ${files[0].name}`
+    : `${files.length} images selected`;
+  $("fileSummarySize").textContent = fmtSize(totalBytes);
+  $("fileList").textContent = selectedKind === "video"
+    ? `MIME: ${files[0].type || "video"} · Ready to upload and extract keyframes.`
+    : files.map((f) => `${f.name} (${fmtSize(f.size)})`).join("\n");
+
+  const warn = $("fileWarn");
+  if (selectedKind === "photos" && files.length < minPhotos) {
+    warn.style.display = "block";
+    warn.textContent = `At least ${minPhotos} images are required (currently ${files.length}).`;
+    $("btnStart").disabled = true;
+  } else {
+    warn.style.display = "none";
+    $("btnStart").disabled = false;
+  }
+}
+
+function clearSelection() {
+  revokeThumbUrls();
+  $("thumbStrip").innerHTML = "";
+  $("thumbStrip").classList.remove("show");
+  selectedFiles = [];
+  selectedKind = null;
+  $("anyInput").value = "";
+  $("videoInput").value = "";
+  $("photosInput").value = "";
+  $("fileSummary").classList.remove("show");
+  $("btnClear").style.display = "none";
+  $("btnStart").disabled = true;
+  setError("");
+}
+
+function setRunningUI(running) {
+  $("btnStart").style.display = running ? "none" : "inline-flex";
+  $("btnStop").style.display = running ? "inline-flex" : "none";
+  $("btnPickVideo").disabled = running;
+  $("btnPickPhotos").disabled = running;
+  $("btnClear").disabled = running;
+  $("optMesh").disabled = running;
+  $("optSplat").disabled = running;
+  $("optHeight").disabled = running;
+  $("optKeep").disabled = running;
+  $("optCache").disabled = running;
+  $("optProgressive").disabled = running;
+  document.querySelectorAll("#qualityGroup button").forEach((b) => (b.disabled = running));
+  document.querySelectorAll("#resourceGroup button").forEach((b) => (b.disabled = running));
+}
+
+function uploadFileWithProgress(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) onProgress(ev.loaded, ev.total);
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      else reject(new Error(data.error || `Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error("Network error during upload."));
+    xhr.send(file);
+  });
+}
+
+async function startReconstruction() {
+  setError("");
+  if (!selectedFiles.length) return;
+  if (!$("optMesh").checked && !$("optSplat").checked) {
+    setError("Select at least one output: Textured Mesh (.obj) or Gaussian Splat (.ply).");
+    return;
+  }
+
+  setRunningUI(true);
+  $("outputsBox").style.display = "none";
+  $("logBox").textContent = "";
+  logOffset = 0;
+
+  try {
+    $("stageLabel").textContent = "Creating reconstruction job…";
+    $("barFill").style.width = "0%";
+    $("barTrack").setAttribute("aria-valuenow", "0");
+    $("stageMeta").textContent = "0%";
+
+    const jobResp = await fetch("/api/jobs", { method: "POST" });
+    const jobData = await jobResp.json();
+    if (!jobResp.ok) throw new Error(jobData.error || "Failed to create job.");
+    activeJobId = jobData.id;
+
+    const totalBytes = selectedFiles.reduce((a, f) => a + f.size, 0) || 1;
+    let uploadedBytes = 0;
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+      const base = uploadedBytes;
+      await uploadFileWithProgress(
+        `/api/jobs/${activeJobId}/files?name=${encodeURIComponent(file.name)}`,
+        file,
+        (loaded) => {
+          const pct = Math.min(100, Math.round(((base + loaded) / totalBytes) * 100));
+          $("stageLabel").textContent = `Uploading (${i + 1}/${selectedFiles.length}): ${file.name}`;
+          $("barFill").style.width = pct + "%";
+          $("barTrack").setAttribute("aria-valuenow", String(pct));
+          $("stageMeta").textContent = `${pct}%`;
+        }
+      );
+      uploadedBytes += file.size;
+    }
+
+    $("stageLabel").textContent = "Starting 3D reconstruction…";
+    $("barFill").style.width = "0%";
+    $("barTrack").setAttribute("aria-valuenow", "0");
+    $("stageMeta").textContent = "0%";
+
+    const startResp = await fetch(`/api/jobs/${activeJobId}/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        quality: selectedQuality,
+        resource_mode: selectedResourceMode,
+        camera_height_m: parseFloat($("optHeight").value) || 1.5,
+        mesh: $("optMesh").checked,
+        splat: $("optSplat").checked,
+        keep_work: $("optKeep").checked,
+        use_cache: $("optCache").checked,
+        progressive: $("optProgressive").checked,
+      }),
+    });
+    const startData = await startResp.json();
+    if (!startResp.ok) throw new Error(startData.error || "Failed to start reconstruction.");
+
+    progressiveOpenedForJob = null;
+    $("telemetryPanel").style.display = "grid";
+    $("telProgressiveRow").style.display = "none";
+    beginPolling();
+  } catch (err) {
+    setError(err.message);
+    setRunningUI(false);
+    $("btnStart").disabled = !selectedFiles.length;
+  }
+}
+
+function beginPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollErrors = 0;
+  pollTimer = setInterval(pollJob, 600);
+  pollJob();
+}
+
+function renderTelemetry(data) {
+  const tel = data.telemetry;
+  const prog = data.progressive;
+  if (!tel && !prog) return;
+  $("telemetryPanel").style.display = "grid";
+
+  if (prog) {
+    const doneList = (prog.completed_stages || []).join(", ") || "starting";
+    const splatBadge = prog.splat_stage === "running" ? " · Splat: training" :
+      (prog.splat_stage === "done" ? " · Splat: ready" : (prog.splat_stage === "failed" ? " · Splat: failed" : ""));
+    $("telStages").textContent = `Active: ${tel?.active_stage || data.status} · Done: [${doneList}]${splatBadge}`;
+    const fs = prog.frames_selected != null ? prog.frames_selected : "--";
+    const fr = prog.frames_registered != null ? prog.frames_registered : "--";
+    $("telCams").textContent = `Keyframes: ${fs} · Registered: ${fr}`;
+
+    if (prog.mesh_ready && prog.partial_viewer_url && data.status === "running") {
+      $("telProgressiveRow").style.display = "flex";
+      $("telProgMsg").textContent = prog.navigation_ready
+        ? "Nav-Ready OBJ Mesh available now (Gaussian Splat training in background…)"
+        : "OBJ Mesh ready now (Gaussian Splat training in background…)";
+      $("btnOpenPartialViewer").onclick = () => loadViewer(prog.partial_viewer_url, `${data.id} · Nav-Ready Mesh`, "Nav-Ready Mesh");
+      if (progressiveOpenedForJob !== data.id && $("optProgressive").checked) {
+        progressiveOpenedForJob = data.id;
+        loadViewer(prog.partial_viewer_url, `${data.id} · Nav-Ready Mesh`, "Nav-Ready Mesh");
+      }
+    } else if (data.status === "done") {
+      $("telProgressiveRow").style.display = "none";
+    }
+  }
+
+  if (tel) {
+    const cpu = tel.cpu_pct != null ? `${tel.cpu_pct}%` : "--";
+    const gpu = tel.gpu_util_pct != null ? `${tel.gpu_util_pct}%` : "--";
+    const vram = (tel.vram_used_mb != null && tel.vram_total_mb != null)
+      ? `${Math.round(tel.vram_used_mb)}/${Math.round(tel.vram_total_mb)}MB`
+      : "--";
+    const ram = tel.free_ram_gb != null ? `${tel.free_ram_gb}GB free` : "--";
+    $("telHw").textContent = `CPU ${cpu} (${tel.threads || "--"}t) · GPU ${gpu} · RAM ${ram} · VRAM ${vram}`;
+
+    const et = tel.etas;
+    if (et && et.available) {
+      const mEta = et.mesh_eta_s != null ? fmtTime(et.mesh_eta_s) : "--";
+      const hEta = et.hybrid_eta_s != null ? fmtTime(et.hybrid_eta_s) : "--";
+      $("telEta").textContent = `Mesh ETA: ${mEta} · Total ETA: ${hEta} (${et.basis})`;
+    } else if (data.status === "done") {
+      $("telEta").textContent = `Finished in ${fmtTime(data.elapsed_s || 0)}`;
+    } else {
+      $("telEta").textContent = et?.basis || "ETA unavailable (collecting telemetry…)";
+    }
+  }
+}
+
+async function pollJob() {
+  if (!activeJobId) return;
+  try {
+    const resp = await fetch(`/api/jobs/${activeJobId}?since=${logOffset}`);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Polling error");
+    pollErrors = 0;
+
+    if (data.logs && data.logs.length) {
+      const box = $("logBox");
+      box.textContent += (box.textContent ? "\n" : "") + data.logs.join("\n");
+      box.scrollTop = box.scrollHeight;
+      logOffset = data.next_log;
+    }
+
+    const pct = Math.round((data.progress || 0) * 100);
+    $("barFill").style.width = pct + "%";
+    $("barTrack").setAttribute("aria-valuenow", String(pct));
+    $("stageLabel").textContent = data.label || data.status;
+    $("stageMeta").textContent = `${pct}% · ${fmtTime(data.elapsed_s || 0)}`;
+    renderTelemetry(data);
+
+    if (data.status === "done") {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      setRunningUI(false);
+      $("btnStart").disabled = !selectedFiles.length;
+      showResult(data);
+      refreshProjects();
+    } else if (data.status === "failed" || data.status === "cancelled") {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      setRunningUI(false);
+      $("btnStart").disabled = !selectedFiles.length;
+      if (data.error) setError(data.error);
+    }
+  } catch (err) {
+    pollErrors += 1;
+    if (pollErrors < 8) return;
+    clearInterval(pollTimer);
+    pollTimer = null;
+    setRunningUI(false);
+    $("btnStart").disabled = !selectedFiles.length;
+    setError(err.message);
+  }
+}
+
+function showResult(data) {
+  const r = data.result;
+  if (!r) return;
+  $("outputsBox").style.display = "grid";
+
+  const info = r.info || {};
+  const parts = [];
+  if (info.registered != null && info.frames != null) parts.push(`${info.registered}/${info.frames} cameras`);
+  if (info.triangles) parts.push(`${Number(info.triangles).toLocaleString()} tris`);
+  if (Array.isArray(info.size_m) && info.size_m.length) parts.push(`${info.size_m.join(" × ")} m`);
+  $("resultStats").textContent = parts.length ? `Done · ${parts.join(" · ")}` : "Done";
+
+  if (info.splat_error) {
+    setError("Mesh succeeded, but Gaussian Splat failed: " + info.splat_error);
+  }
+
+  const btnObj = $("btnViewObj");
+  const btnSplat = $("btnViewSplat");
+  const btnGeom = $("btnViewGeom");
+  const btnMesh = $("btnToMesh");
+  const btnToGeom = $("btnToGeom");
+  const btnZip = $("btnDownloadZip");
+
+  btnObj.style.display = r.model_viewer_url ? "inline-flex" : "none";
+  btnObj.onclick = () => loadViewer(r.model_viewer_url, `${r.folder} · model.obj`, "OBJ Mesh");
+
+  btnSplat.style.display = r.splat_viewer_url ? "inline-flex" : "none";
+  btnSplat.onclick = () => loadViewer(r.splat_viewer_url, `${r.folder} · splat.ply`, "3DGS Splat");
+
+  btnGeom.style.display = r.geometry_viewer_url ? "inline-flex" : "none";
+  btnGeom.onclick = () => loadViewer(r.geometry_viewer_url, `${r.folder} · primitives.obj`, "Geometry");
+
+  btnMesh.style.display = data.can_convert_to_mesh ? "inline-flex" : "none";
+  btnToGeom.style.display = r.splat_url ? "inline-flex" : "none";
+
+  btnZip.href = r.zip_url;
+  btnZip.style.display = "inline-flex";
+
+  const chips = $("outputFiles");
+  chips.innerHTML = "";
+  for (const f of (r.output_files || [])) {
+    if (!f.url) continue;
+    const a = document.createElement("a");
+    a.className = "chip";
+    a.href = f.url;
+    a.download = f.name.split("/").pop();
+    a.textContent = `${f.name} (${fmtSize(f.size)})`;
+    chips.appendChild(a);
+  }
+
+  const firstView = r.model_viewer_url || r.splat_viewer_url || r.geometry_viewer_url;
+  const firstLabel = r.model_viewer_url ? "model.obj" : (r.splat_viewer_url ? "splat.ply" : "primitives.obj");
+  const firstBadge = r.model_viewer_url ? "OBJ Mesh" : (r.splat_viewer_url ? "3DGS Splat" : "Geometry");
+  if (firstView) loadViewer(firstView, `${r.folder} · ${firstLabel}`, firstBadge);
+}
+
+function makeSpecTag(text, cls) {
+  const s = document.createElement("span");
+  s.className = cls ? `spec-tag ${cls}` : "spec-tag";
+  s.textContent = text;
+  return s;
+}
+
+function renderProjectsList() {
+  const list = $("projList");
+  list.innerHTML = "";
+  const query = ($("projFilter").value || "").trim().toLowerCase();
+  const filtered = query
+    ? cachedProjects.filter((p) => (p.name || "").toLowerCase().includes(query) || (p.scene_id || "").toLowerCase().includes(query))
+    : cachedProjects;
+
+  $("projCountBadge").textContent = `${filtered.length} scene${filtered.length === 1 ? "" : "s"}`;
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "section-sub";
+    empty.textContent = cachedProjects.length ? "No scenes match your filter." : "No reconstructed environments yet.";
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const p of filtered) {
+    const isExample = String(p.name || "").startsWith("example:");
+    const card = document.createElement("article");
+    card.className = "proj-item";
+
+    const top = document.createElement("div");
+    top.className = "proj-top";
+
+    const idBlock = document.createElement("div");
+    idBlock.className = "proj-id-block";
+
+    const thumb = document.createElement("div");
+    thumb.className = "proj-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    thumb.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"/><path d="M12 12L20 6.5M12 12L4 6.5M12 12V22"/></svg>';
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "proj-title-wrap";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "proj-name";
+    titleEl.textContent = p.name;
+    titleEl.title = p.name;
+
+    const subline = document.createElement("div");
+    subline.className = "proj-subline";
+    const stamp = parseProjectStamp(p.name);
+    if (stamp) {
+      const tSpan = document.createElement("span");
+      tSpan.textContent = stamp;
+      subline.appendChild(tSpan);
+    }
+    const formats = [];
+    if (p.model_url) formats.push("OBJ");
+    if (p.splat_url) formats.push("PLY");
+    if (p.geometry_url) formats.push("Geom");
+    if (formats.length) {
+      const fSpan = document.createElement("span");
+      fSpan.textContent = (stamp ? "· " : "") + formats.join(" + ");
+      subline.appendChild(fSpan);
+    }
+    if (p.info?.options?.quality) {
+      const qSpan = document.createElement("span");
+      qSpan.textContent = "· " + (QUALITY_SHORT[p.info.options.quality] || p.info.options.quality);
+      subline.appendChild(qSpan);
+    }
+
+    titleWrap.appendChild(titleEl);
+    titleWrap.appendChild(subline);
+    idBlock.appendChild(thumb);
+    idBlock.appendChild(titleWrap);
+
+    const badge = document.createElement("span");
+    badge.className = isExample ? "kind-badge example" : "kind-badge";
+    badge.textContent = isExample ? "Example" : "Project";
+
+    top.appendChild(idBlock);
+    top.appendChild(badge);
+    card.appendChild(top);
+
+    const meta = document.createElement("div");
+    meta.className = "proj-meta";
+    if (p.info?.triangles) meta.appendChild(makeSpecTag(`${Number(p.info.triangles).toLocaleString()} tris`));
+    if (p.info?.registered) meta.appendChild(makeSpecTag(`${p.info.registered} cams`));
+    if (p.navigation_ready) meta.appendChild(makeSpecTag("NavMesh Ready", "nav-ok"));
+    if (p.poi_count) meta.appendChild(makeSpecTag(`${p.poi_count} POI${p.poi_count === 1 ? "" : "s"}`));
+    if (p.info?.minutes) meta.appendChild(makeSpecTag(`${p.info.minutes} min`));
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "proj-actions";
+    if (p.studio_viewer_url) {
+      const navBtn = document.createElement("button");
+      navBtn.type = "button";
+      navBtn.className = "primary btn-compact";
+      navBtn.textContent = "Open Studio";
+      navBtn.onclick = () => loadViewer(p.studio_viewer_url, `${p.name} · SYMBIONEX-R Studio`, "Studio / NavMesh");
+      actions.appendChild(navBtn);
+    }
+    if (p.model_viewer_url) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = "View Mesh";
+      b.onclick = () => loadViewer(p.model_viewer_url, `${p.name} · model.obj`, "OBJ Mesh");
+      actions.appendChild(b);
+    }
+    if (p.splat_viewer_url) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = "View Splat";
+      b.onclick = () => loadViewer(p.splat_viewer_url, `${p.name} · splat.ply`, "3DGS Splat");
+      actions.appendChild(b);
+    }
+    if (p.geometry_viewer_url) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = "Geometry OBJ";
+      b.onclick = () => loadViewer(p.geometry_viewer_url, `${p.name} · primitives.obj`, "Geometry");
+      actions.appendChild(b);
+    }
+    if (p.model_url) {
+      const a = document.createElement("a");
+      a.className = "btn ghost btn-compact";
+      a.href = p.model_url;
+      a.download = "model.obj";
+      a.textContent = "Download OBJ";
+      actions.appendChild(a);
+    }
+    card.appendChild(actions);
+    list.appendChild(card);
+  }
+}
+
+async function refreshProjects() {
+  try {
+    const resp = await fetch("/api/projects");
+    const data = await resp.json();
+    cachedProjects = data.projects || [];
+    renderProjectsList();
+  } catch {}
+}
+
+async function initStatus() {
+  try {
+    const resp = await fetch("/api/status");
+    const data = await resp.json();
+    minPhotos = data.min_photos || 8;
+    const minEl = $("minPhotosText");
+    if (minEl) minEl.textContent = String(minPhotos);
+    const pill = $("toolStatus");
+    if (data.missing_tools && data.missing_tools.length) {
+      pill.className = "status-pill warn";
+      pill.textContent = `Missing tools (${data.missing_tools.length})`;
+      pill.title = data.missing_tools.join("\n");
+    } else {
+      pill.className = "status-pill ok";
+      pill.textContent = "Engines ready (COLMAP · OpenMVS · Brush)";
+    }
+  } catch {}
+}
+
+async function initSystemHardware() {
+  try {
+    const resp = await fetch("/api/system/profile");
+    if (!resp.ok) return;
+    const prof = await resp.json();
+    const parts = [];
+    if (prof?.gpu?.detected && prof.gpu.name) {
+      const shortGpu = String(prof.gpu.name).replace(/^NVIDIA GeForce\s+/i, "").replace(/\s+Laptop GPU$/i, "");
+      const vramGb = prof.gpu.vram_total_mb ? `${Math.round(prof.gpu.vram_total_mb / 1024)} GB VRAM` : "";
+      parts.push(vramGb ? `${shortGpu} (${vramGb})` : shortGpu);
+    }
+    if (prof?.cpu_cores) parts.push(`${prof.cpu_cores} Threads`);
+    if (prof?.memory?.free_ram_gb != null) parts.push(`${prof.memory.free_ram_gb} GB Free RAM`);
+    if (parts.length) {
+      const badge = $("sysBadge");
+      badge.textContent = parts.join(" · ");
+      badge.style.display = "inline-flex";
+    }
+  } catch {}
+}
+
+// Wire events
+$("btnPickVideo").onclick = (e) => { e.stopPropagation(); $("videoInput").click(); };
+$("btnPickPhotos").onclick = (e) => { e.stopPropagation(); $("photosInput").click(); };
+$("btnClear").onclick = (e) => { e.stopPropagation(); clearSelection(); };
+$("anyInput").onchange = (e) => setSelection(e.target.files);
+$("videoInput").onchange = (e) => setSelection(e.target.files);
+$("photosInput").onchange = (e) => setSelection(e.target.files);
+
+const dz = $("dropZone");
+dz.onclick = () => $("anyInput").click();
+dz.onkeydown = (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target === dz) {
+    e.preventDefault();
+    $("anyInput").click();
+  }
+};
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("active"); };
+dz.ondragleave = () => dz.classList.remove("active");
+dz.ondrop = (e) => {
+  e.preventDefault();
+  dz.classList.remove("active");
+  setSelection(e.dataTransfer.files);
+};
+
+$("optMesh").onchange = syncModeBadges;
+$("optSplat").onchange = syncModeBadges;
+
+document.querySelectorAll("#qualityGroup button").forEach((btn) => {
+  btn.onclick = () => {
+    selectedQuality = btn.dataset.q;
+    document.querySelectorAll("#qualityGroup button").forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $("qualityHint").textContent = QUALITY_HINTS[selectedQuality] || "";
+    syncModeBadges();
+  };
+});
+
+document.querySelectorAll("#resourceGroup button").forEach((btn) => {
+  btn.onclick = () => {
+    selectedResourceMode = btn.dataset.res;
+    document.querySelectorAll("#resourceGroup button").forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $("resourceHint").textContent = RESOURCE_HINTS[selectedResourceMode] || "";
+  };
+});
+
+$("btnStart").onclick = startReconstruction;
+$("btnStop").onclick = async () => {
+  if (!activeJobId) return;
+  await fetch(`/api/jobs/${activeJobId}/cancel`, { method: "POST" });
+};
+
+$("btnToMesh").onclick = async () => {
+  if (!activeJobId) return;
+  setError("");
+  setRunningUI(true);
+  const resp = await fetch(`/api/jobs/${activeJobId}/mesh`, { method: "POST" });
+  const data = await resp.json();
+  if (!resp.ok) {
+    setError(data.error || "Could not start mesh conversion.");
+    setRunningUI(false);
+    return;
+  }
+  beginPolling();
+};
+
+$("btnToGeom").onclick = async () => {
+  if (!activeJobId) return;
+  setError("");
+  $("btnToGeom").disabled = true;
+  try {
+    const resp = await fetch(`/api/jobs/${activeJobId}/geometry`, { method: "POST" });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "Geometry extraction failed.");
+    loadViewer(data.viewer_url, `Geometry (${data.shapes} shapes)`, "Geometry");
+    pollJob();
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    $("btnToGeom").disabled = false;
+  }
+};
+
+$("btnCopyLogs").onclick = async () => {
+  const txt = $("logBox").textContent || "";
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    $("btnCopyLogs").textContent = "Copied";
+    setTimeout(() => { $("btnCopyLogs").textContent = "Copy"; }, 1200);
+  } catch {}
+};
+
+$("btnConsoleSize").onclick = () => {
+  const box = $("consoleBox");
+  const btn = $("btnConsoleSize");
+  if (box.classList.contains("expanded")) {
+    box.classList.remove("expanded");
+    box.classList.add("collapsed");
+    btn.textContent = "Show";
+  } else if (box.classList.contains("collapsed")) {
+    box.classList.remove("collapsed");
+    btn.textContent = "Expand";
+  } else {
+    box.classList.add("expanded");
+    btn.textContent = "Collapse";
+  }
+};
+
+$("projFilter").oninput = renderProjectsList;
+$("btnRefreshProjects").onclick = refreshProjects;
+
+syncModeBadges();
+initStatus();
+initSystemHardware();
+refreshProjects();
+</script>
+</body>
+</html>

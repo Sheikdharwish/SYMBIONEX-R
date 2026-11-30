@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-11-30T18:49:06+00:00",
+  "scenes": [
+    {
+      "scene_id": "college_cit_20261130-182125",
+      "display_name": "CIT Campus \u2014 Reconstructed Corridor & Hall",
+      "quality": "Normal",
+      "triangles": 836399,
+      "registered": 300,
+      "frames": 300,
+      "size_m": [
+        29.55,
+        28.88,
+        2.31
+      ],
+      "walkable_area_m2": 87.125,
+      "walkable_regions": 3,
+      "poi_count": 2,
+      "pois": [
+        {
+          "id": "poi_e22e8d7c",
+          "name": "kaveri",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_4468669e",
+          "name": "Register office",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
+      "splat_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=college_cit_20261130-182125&static=1",
+      "floor_map_url": "/projects/college_cit_20261130-182125/navigation/floor_map.png",
+      "total_bytes": 51856550,
+      "total_mb": 49.45,
+      "glb_optimization": {
+        "triangles": 836399,
+        "vertices": 418494,
+        "glb_bytes": 51743184,
+        "source_obj_bytes": 106713824,
+        "bounds_min": [
+          -29.514963150024414,
+          -0.5095260143280029,
+          -10.097722053527832
+        ],
+        "bounds_max": [
+          4.499538898468018,
+          2.776546001434326,
+          22.165424346923828
+        ]
+      }
+    }
+  ]
+}

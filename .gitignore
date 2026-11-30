@@ -1,0 +1,48 @@
+# External reconstruction binaries (fetched via python setup_tools.py)
+/tools/
+
+# Local captures, raw workspace reconstructions, staging caches & backup archives
+/projects/
+/captures/
+/backups/
+/_diag/
+/_test/
+/_cache/
+/dist_public/
+/target/
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local IDE, secrets & deployment link metadata
+.vscode/
+.idea/
+.vercel/
+**/.vercel/
+.env
+.env.*
+*.pem
+*.key
+/captures/.cert/
+
+# Frontend build node_modules (runtime assets live in viewer/vendor/)
+viewer/vendor_src/node_modules/
+
+# Tool logs & transient files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Local machine diagnostic reports & raw benchmark trace containing workstation paths
+/performance_benchmarks.json
+/SYMBIONEX_R_FRONTEND_REDESIGN_REPORT.md
+/SYMBIONEX_R_GPU_PERFORMANCE_AUDIT.md
+/SYMBIONEX_R_REBRANDING_AND_INTEGRITY_REPORT.md
+/SYMBIONEX_R_ROUND_1_ROUND_2_READINESS_AUDIT.md
+/SYMBIONEX_R_ULTRA_FAST_RECONSTRUCTION_REPORT.md

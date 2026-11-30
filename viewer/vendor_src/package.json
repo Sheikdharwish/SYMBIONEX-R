@@ -1,0 +1,18 @@
+﻿{
+  "name": "symbionex-r-vendor",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@recast-navigation/core": "0.44.0",
+    "@recast-navigation/generators": "0.44.0",
+    "@recast-navigation/three": "0.44.0",
+    "@recast-navigation/wasm": "0.44.0",
+    "@sparkjsdev/spark": "2.2.0",
+    "fuse.js": "7.5.0",
+    "qrcode-generator": "1.4.4",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "video": "college_cit.mp4",
+  "options": {
+    "video": "college_cit.mp4",
+    "quality": "normal",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": false,
+    "keep_work": false,
+    "resource_mode": "dedicated",
+    "progressive": true,
+    "use_cache": true,
+    "intelligent_keyframes": null
+  },
+  "frames": 300,
+  "registered": 300,
+  "triangles": 836399,
+  "scale": 3.2008412633454744,
+  "size_m": [
+    29.55,
+    28.88,
+    2.31
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "timings_s": {
+    "frames": 29.03,
+    "sfm": 344.42,
+    "mvs": 1481.01,
+    "mvs_detail": {
+      "patch_match_s": 1200.23,
+      "fusion_s": 46.29,
+      "interface_s": 82.89,
+      "reconstruct_s": 30.02,
+      "clean_s": 0.33,
+      "texture_s": 121.24
+    },
+    "orient": 4.8,
+    "progressive_mesh_s": 1860.06,
+    "nav_s": 4.64,
+    "total": 1864.71
+  },
+  "progressive_mesh_s": 1860.06,
+  "cache_hits": [],
+  "quality_gate": {
+    "passed": true,
+    "camera_registered": 300,
+    "camera_total": 300,
+    "registration_ratio": 1.0,
+    "sparse_components": 1,
+    "triangles": 836399,
+    "walkable_area_m2": 87.125,
+    "walkable_regions": 3,
+    "warnings": [
+      "Walkable NavMesh contains 3 disconnected floor regions."
+    ],
+    "reasons": []
+  },
+  "minutes": 31.1
+}

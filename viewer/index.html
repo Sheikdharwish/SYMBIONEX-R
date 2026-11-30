@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYMBIONEX-R · Spatial Intelligence &amp; 3D Navigation Studio</title>
+<link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
+<link rel="stylesheet" href="/viewer/navigation/studio.css">
+</head>
+<body>
+
+<div id="poiLabelsLayer"></div>
+
+<header class="topbar">
+  <div class="brand-group">
+    <div class="brand"><span class="dot">●</span> SYMBIONEX-R</div>
+    <div class="brand-sub">AI-Catalyzed Spatial Intelligence &amp; XR</div>
+    <span class="scene-pill" id="scenePill">scan</span>
+  </div>
+
+  <div class="bar-group" role="group" aria-label="Navigation Mode">
+    <button type="button" id="modeOrbit" class="active">Orbit</button>
+    <button type="button" id="modeExplore">Explore <kbd>F</kbd></button>
+    <button type="button" id="modeWalk">Walk Nav</button>
+    <button type="button" id="modeMap">Indoor Map</button>
+  </div>
+
+  <div class="bar-group">
+    <button type="button" id="btnLayerToggle" style="display:none;">View: Splat</button>
+    <button type="button" id="tabPois" aria-pressed="false">POIs</button>
+    <button type="button" id="tabNavigate" aria-pressed="false">Navigate</button>
+    <button type="button" id="tabAr" aria-pressed="false">AR</button>
+    <button type="button" id="tabSettings" aria-pressed="false">Settings</button>
+    <a class="sm" href="/" target="_top" style="padding:5px 9px;border:1px solid var(--line);border-radius:5px;color:var(--ink-dim);text-decoration:none;">← Studio</a>
+  </div>
+</header>
+
+<div class="pick-banner" id="pickBanner">
+  <span id="pickBannerText">Click in the 3D scene…</span>
+  <button type="button" class="sm" id="btnCancelPick" style="background:#111214;color:#fff;">Cancel</button>
+</div>
+
+<!-- Left Drawer: Spatial Search & POI Management -->
+<aside class="drawer left" id="leftDrawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Points of Interest</span>
+    <div class="bar-group">
+      <span id="poiCountBadge" style="font:11px var(--mono);color:var(--ink-dim);">0/0</span>
+      <button type="button" class="sm" data-close-drawer="leftDrawer">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div class="section-card">
+      <div class="search-wrap">
+        <input type="text" id="poiSearchInput" placeholder="Search POIs, aliases, descriptions…" autocomplete="off">
+      </div>
+      <div class="row-2">
+        <select id="poiCatFilter"></select>
+        <button type="button" class="sm" id="btnShowLabels" aria-pressed="true">3D Labels</button>
+      </div>
+      <div class="bar-group">
+        <button type="button" class="sm primary" id="btnAddPoi">+ Add POI</button>
+        <button type="button" class="sm" id="btnToggleEditPois" aria-pressed="false">Edit POIs</button>
+        <button type="button" class="sm" id="btnExportPois">Export</button>
+        <button type="button" class="sm" id="btnImportPois">Import</button>
+        <input type="file" id="importPoisFile" accept=".json" hidden>
+      </div>
+    </div>
+
+    <div class="section-card" id="poiFormCard" style="display:none;">
+      <div class="section-label" id="poiFormTitle">New Point of Interest</div>
+      <div class="form-grid">
+        <input type="text" id="poiNameInput" placeholder="POI Name (e.g. Conference Room A)">
+        <select id="poiCatInput"></select>
+        <input type="text" id="poiDescInput" placeholder="Optional description">
+        <input type="text" id="poiAliasInput" placeholder="Search aliases (comma-separated)">
+        <div class="kv"><span>Anchor</span><span id="poiAnchorReadout">not set</span></div>
+        <div class="kv"><span>Walk Approach</span><span id="poiApproachReadout">auto</span></div>
+        <div class="bar-group">
+          <button type="button" class="sm" id="btnPickAnchor">Pick Anchor</button>
+          <button type="button" class="sm" id="btnPickApproach">Set Approach</button>
+        </div>
+        <div class="bar-group">
+          <button type="button" class="sm primary" id="btnSavePoi">Save POI</button>
+          <button type="button" class="sm" id="btnCancelPoiForm">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="poi-list" id="poiList"></div>
+  </div>
+</aside>
+
+<!-- Right Drawer: Route & Turn-by-Turn Guidance -->
+<aside class="drawer right" id="rightDrawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Indoor Navigation</span>
+    <button type="button" class="sm" data-close-drawer="rightDrawer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="navStatusBanner" style="display:none;"></div>
+
+    <div class="section-card">
+      <div class="section-label">Selected Destination</div>
+      <div id="navDestTitle" style="font-weight:700;font-size:13.5px;">No destination selected</div>
+      <div id="navDestMeta" style="font-size:11.5px;color:var(--ink-dim);">Select a POI or click a walkable spot on the indoor map.</div>
+      <div class="bar-group" style="margin-top:4px;">
+        <button type="button" class="sm primary" id="btnStartNav">Navigate</button>
+        <button type="button" class="sm" id="btnFollowRoute" aria-pressed="false">Follow Route</button>
+        <button type="button" class="sm" id="btnRecalcRoute">Recalc</button>
+        <button type="button" class="sm" id="btnToggleRouteVis" aria-pressed="true">Show</button>
+        <button type="button" class="sm danger" id="btnClearRoute">Clear</button>
+      </div>
+    </div>
+
+    <div class="maneuver-hero">
+      <div class="section-label" style="color:var(--signal);">Turn-by-Turn Guidance</div>
+      <div class="maneuver-main" id="navNextText">Ready to navigate</div>
+      <div class="maneuver-sub" id="navNextSub">Pick any POI or click the map.</div>
+      <div class="progress-track"><div class="progress-fill" id="navProgressBar"></div></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-k">Remaining</div>
+        <div class="stat-v" id="navRemainDist">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">Est. Time</div>
+        <div class="stat-v" id="navEta">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k">Progress</div>
+        <div class="stat-v" id="navProgressPct">0%</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Route Steps</div>
+      <div class="step-list" id="navStepsList"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- AR Navigation Drawer -->
+<aside class="drawer right" id="arDrawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Mobile AR Companion</span>
+    <button type="button" class="sm" data-close-drawer="arDrawer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="warn-banner">
+      Physical AR localization requires an ARCore/WebXR smartphone inside the actual captured room. Desktop preview exposes shared venue metadata, POIs, and marker poses.
+    </div>
+    <div class="section-card">
+      <div class="section-label">Register Physical Image Marker</div>
+      <input type="text" id="arMarkerLabel" placeholder="Marker Name (e.g. Entrance Sign)" value="Entrance Reference">
+      <div class="row-2">
+        <div>
+          <span style="font-size:10.5px;color:var(--ink-dim);">Physical Width (m)</span>
+          <input type="number" id="arMarkerWidth" value="0.20" step="0.01" min="0.05" max="2.0">
+        </div>
+        <div>
+          <span style="font-size:10.5px;color:var(--ink-dim);">World Yaw (°)</span>
+          <input type="number" id="arMarkerYaw" value="0" step="5">
+        </div>
+      </div>
+      <button type="button" class="sm primary" id="btnPickArMarker">+ Pick Marker Position in 3D</button>
+      <div id="arMarkersList" style="display:grid;gap:4px;margin-top:4px;"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Mobile Companion Endpoint</div>
+      <code id="arCompanionUrl" style="font:11px var(--mono);color:var(--signal-2);word-break:break-all;"></code>
+      <button type="button" class="sm" id="btnOpenMobileAr">Open Mobile AR Companion ↗</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Settings & Developer Diagnostics Drawer -->
+<aside class="drawer right" id="settingsDrawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Navigation Settings</span>
+    <button type="button" class="sm" data-close-drawer="settingsDrawer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="section-card">
+      <div class="section-label">Recast NavMesh Parameters</div>
+      <div class="row-2">
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Agent Radius (m)</span><input type="number" id="cfgRadius" value="0.22" step="0.02" min="0.10" max="0.80"></div>
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Agent Height (m)</span><input type="number" id="cfgHeight" value="1.65" step="0.05" min="1.00" max="2.50"></div>
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Max Climb (m)</span><input type="number" id="cfgClimb" value="0.20" step="0.02" min="0.05" max="0.60"></div>
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Max Slope (°)</span><input type="number" id="cfgSlope" value="35" step="1" min="5" max="60"></div>
+      </div>
+      <div><span style="font-size:10.5px;color:var(--ink-dim);">Voxel Cell Size (m)</span><input type="number" id="cfgCell" value="0.05" step="0.01" min="0.03" max="0.20"></div>
+      <div class="bar-group">
+        <button type="button" class="sm primary" id="btnRebuildNav">Rebuild &amp; Cache</button>
+        <button type="button" class="sm" id="btnRebuildWorker">Worker Build</button>
+        <button type="button" class="sm" id="btnExportNavZip">Export .zip</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Pedestrian Walk Mode</div>
+      <div class="row-2">
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Walk Speed (m/s)</span><input type="number" id="walkSpeedInput" value="1.4" step="0.1" min="0.4" max="4.0"></div>
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Eye Height (m)</span><input type="number" id="eyeHeightInput" value="1.6" step="0.05" min="1.0" max="2.2"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Metric Scale Calibration (<span id="cfgScaleVal">1.0000x</span>)</div>
+      <div id="calMeasuredStatus" style="font-size:11px;color:var(--ink-dim);">Optional: measure two landmarks to calibrate physical metres without modifying original reconstruction files.</div>
+      <div class="row-2">
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Raw Distance</span><input type="number" id="calRawDist" step="0.001" placeholder="auto"></div>
+        <div><span style="font-size:10.5px;color:var(--ink-dim);">Real Metres</span><input type="number" id="calRealDist" step="0.01" placeholder="e.g. 1.20"></div>
+      </div>
+      <div class="bar-group">
+        <button type="button" class="sm" id="btnMeasureScale">Measure 2 Pts</button>
+        <button type="button" class="sm primary" id="btnApplyScale">Apply</button>
+        <button type="button" class="sm" id="btnResetScale">Reset 1x</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Developer Diagnostics (Hidden by Default)</div>
+      <label class="chk-row"><span>Show NavMesh</span><input type="checkbox" id="diagNavMesh"></label>
+      <label class="chk-row"><span>Show Obstacle Boundaries</span><input type="checkbox" id="diagObstacles"></label>
+      <label class="chk-row"><span>Show Occupancy Grid</span><input type="checkbox" id="diagOccupancy"></label>
+      <label class="chk-row"><span>Show Floor Plane</span><input type="checkbox" id="diagFloor"></label>
+      <label class="chk-row"><span>Show Coordinate Axes &amp; 1m Bar</span><input type="checkbox" id="diagAxes"></label>
+      <label class="chk-row"><span>Show Route Waypoints</span><input type="checkbox" id="diagWaypoints"></label>
+    </div>
+
+    <div class="section-card">
+      <div class="section-label">Runtime Telemetry</div>
+      <div class="kv"><span>Viewer FPS</span><span id="diagFps">--</span></div>
+      <div class="kv"><span>NavMesh Gen</span><span id="diagNavGen">--</span></div>
+      <div class="kv"><span>Map Gen</span><span id="diagMapGen">--</span></div>
+      <div class="kv"><span>Route Latency</span><span id="diagRouteMs">--</span></div>
+      <div class="kv"><span>Search Latency</span><span id="diagSearchMs">--</span></div>
+      <div class="kv"><span>Walkable Area</span><span id="diagWalkArea">--</span></div>
+      <div class="kv"><span>JS Heap</span><span id="diagHeap">--</span></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Bottom-Right Interactive Live Minimap -->
+<section class="minimap-widget" id="minimapWidget">
+  <div class="minimap-head">
+    <span>Live Floor Map</span>
+    <div class="bar-group">
+      <button type="button" class="sm" id="miniHeading" aria-pressed="false" title="Toggle North-Up / Heading-Up">N</button>
+      <button type="button" class="sm" id="miniExpand" title="Full-screen Indoor Map">⤢</button>
+      <button type="button" class="sm" id="miniCollapse" title="Collapse Minimap">–</button>
+    </div>
+  </div>
+  <div class="minimap-body">
+    <canvas class="minimap-canvas" id="minimapCanvas"></canvas>
+    <div class="minimap-controls">
+      <button type="button" class="sm" id="miniZoomIn" title="Zoom In">+</button>
+      <button type="button" class="sm" id="miniZoomOut" title="Zoom Out">−</button>
+      <button type="button" class="sm" id="miniRecenter" title="Recenter">◎</button>
+    </div>
+  </div>
+</section>
+
+<!-- Full-Screen Indoor Map Mode -->
+<section class="fullmap-overlay" id="fullmapOverlay">
+  <div class="fullmap-head">
+    <div class="bar-group">
+      <strong style="color:var(--signal-2);letter-spacing:.05em;">FULL INDOOR NAVIGATION MAP</strong>
+      <span style="color:var(--ink-dim);font-size:11px;">Click any POI or walkable floor location to route</span>
+    </div>
+    <div class="bar-group">
+      <button type="button" class="sm" id="fullZoomIn">Zoom +</button>
+      <button type="button" class="sm" id="fullZoomOut">Zoom −</button>
+      <button type="button" class="sm" id="fullFit">Fit Map</button>
+      <button type="button" class="sm" id="fullRecenter">Recenter</button>
+      <button type="button" class="sm primary" id="btnExitFullMap">Return to 3D Viewer</button>
+    </div>
+  </div>
+  <div class="fullmap-canvas-wrap">
+    <canvas class="fullmap-canvas" id="fullmapCanvas"></canvas>
+  </div>
+</section>
+
+<!-- Bottom Bar -->
+<div class="bottombar">
+  <div class="bar-group">
+    <button type="button" class="sm" id="btnFly" aria-pressed="false">Walk <kbd>F</kbd></button>
+    <button type="button" class="sm" id="btnWire" aria-pressed="false">Wireframe <kbd>T</kbd></button>
+    <button type="button" class="sm" id="btnGrid" aria-pressed="true">Grid <kbd>G</kbd></button>
+    <button type="button" class="sm" id="btnFit">Center <kbd>R</kbd></button>
+  </div>
+  <div class="hint-pill" id="hint">drag: orbit · right-drag: pan · wheel: zoom</div>
+  <div class="stats-pill" id="stats"></div>
+</div>
+
+<div class="reticle"></div>
+
+<div class="loader" id="loader">
+  <div class="box">
+    <div id="loadText">loading reconstruction…</div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "/viewer/vendor/three/three.module.js",
+    "three/addons/": "/viewer/vendor/three/addons/",
+    "@sparkjsdev/spark": "/viewer/vendor/spark/spark.module.js",
+    "@recast-navigation/core": "/viewer/vendor/recast/core.mjs",
+    "@recast-navigation/generators": "/viewer/vendor/recast/generators.mjs",
+    "@recast-navigation/three": "/viewer/vendor/recast/three.mjs",
+    "@recast-navigation/wasm": "/viewer/vendor/recast/recast-navigation.wasm.js",
+    "fuse.js": "/viewer/vendor/fuse/fuse.mjs"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { SymbionexStudio } from "/viewer/navigation/studio.js";
+
+const FLY_SPEED = 1.4;
+const FLY_BOOST = 4;
+const HINT_ORBIT = "drag: orbit · right-drag: pan · wheel: zoom";
+const HINT_FLY = "WASD: move · Q/E: down/up · Shift: boost · Esc: exit";
+const $ = (id) => document.getElementById(id);
+
+const qs = new URLSearchParams(location.search);
+const modelUrl = qs.get("model");
+let sceneId = qs.get("scene");
+if (!sceneId && modelUrl) {
+  const mProj = modelUrl.match(/\/projects\/([^/]+)\/output\//);
+  if (mProj) sceneId = decodeURIComponent(mProj[1]);
+  else if (modelUrl.includes("/examples/creatine-jar/")) sceneId = "example:creatine-jar";
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.className = "webgl";
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 5000);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+const fly = new PointerLockControls(camera, renderer.domElement);
+const grid = new THREE.GridHelper(20, 20, 0x3a3b3e, 0x222326);
+scene.add(grid);
+
+let model = null;
+let objMesh = null;
+let splatMesh = null;
+let splatBounds = null;
+const keys = new Set();
+const setPressed = (btn, on) => btn.setAttribute("aria-pressed", String(on));
+
+let startView = null;
+let captureViews = [];
+let viewIndex = -1;
+
+const studio = new SymbionexStudio({
+  scene,
+  camera,
+  renderer,
+  orbit,
+  fly,
+  sceneId,
+  getPickRoot: () => objMesh || model,
+  setHint: (txt) => { $("hint").textContent = txt; },
+});
+window.__viewer = { camera, orbit, renderer, scene, studio };
+
+function jumpToView(step) {
+  if (!captureViews.length) return;
+  viewIndex = (viewIndex + step + captureViews.length) % captureViews.length;
+  const v = captureViews[viewIndex];
+  camera.position.fromArray(v.position);
+  orbit.target.fromArray(v.target);
+  orbit.update();
+  $("hint").textContent = `camera ${viewIndex + 1}/${captureViews.length} · N: next · P: prev`;
+}
+
+function fit() {
+  if (!model) return;
+  if (startView) {
+    camera.position.fromArray(startView.position);
+    camera.near = 0.01;
+    camera.far = 500;
+    camera.updateProjectionMatrix();
+    orbit.target.fromArray(startView.target);
+    orbit.update();
+    return;
+  }
+  const box = splatBounds ?? new THREE.Box3().setFromObject(model);
+  const center = box.getCenter(new THREE.Vector3());
+  const radius = box.getSize(new THREE.Vector3()).length() / 2 || 1;
+  camera.position.copy(center).add(new THREE.Vector3(radius * 0.9, radius * 0.7, radius * 0.9));
+  camera.near = radius / 500;
+  camera.far = radius * 50;
+  camera.updateProjectionMatrix();
+  orbit.target.copy(center);
+  orbit.update();
+  grid.position.set(center.x, box.min.y, center.z);
+}
+
+function toggleWire() {
+  const target = objMesh || (splatBounds ? null : model);
+  if (!target) return;
+  let on = false;
+  target.traverse((o) => {
+    if (o.isMesh) {
+      for (const m of [o.material].flat()) {
+        m.wireframe = !m.wireframe;
+        on = m.wireframe;
+      }
+    }
+  });
+  setPressed($("btnWire"), on);
+}
+
+function toggleGrid() {
+  grid.visible = !grid.visible;
+  setPressed($("btnGrid"), grid.visible);
+}
+
+const toggleFly = () => {
+  if (studio.mode === "explore") {
+    studio.setMode("orbit");
+  } else {
+    studio.setMode("explore");
+  }
+};
+
+fly.addEventListener("lock", () => {
+  orbit.enabled = false;
+  if (studio.mode !== "walk") {
+    document.body.classList.add("fly");
+    setPressed($("btnFly"), true);
+    $("hint").textContent = HINT_FLY;
+  }
+});
+fly.addEventListener("unlock", () => {
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  if (studio.mode === "explore") {
+    orbit.target.copy(camera.position).add(dir.multiplyScalar(2));
+    orbit.enabled = true;
+    studio.mode = "orbit";
+    $("modeOrbit").classList.add("active");
+    $("modeExplore").classList.remove("active");
+    document.body.classList.remove("fly");
+    setPressed($("btnFly"), false);
+    $("hint").textContent = HINT_ORBIT;
+  }
+});
+
+$("btnFly").onclick = toggleFly;
+$("btnWire").onclick = toggleWire;
+$("btnGrid").onclick = toggleGrid;
+$("btnFit").onclick = fit;
+
+addEventListener("keydown", (e) => {
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  keys.add(e.code);
+  if (fly.isLocked) return;
+  const action = {
+    KeyF: toggleFly,
+    KeyT: toggleWire,
+    KeyG: toggleGrid,
+    KeyR: fit,
+    KeyN: () => jumpToView(1),
+    KeyP: () => jumpToView(-1),
+  }[e.code];
+  if (action) action();
+});
+addEventListener("keyup", (e) => keys.delete(e.code));
+addEventListener("blur", () => keys.clear());
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function stepFly(dt) {
+  if (!fly.isLocked || studio.mode !== "explore") return;
+  const speed = FLY_SPEED * (keys.has("ShiftLeft") ? FLY_BOOST : 1) * dt;
+  const axis = (pos, neg) => (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
+  fly.moveForward(axis("KeyW", "KeyS") * speed);
+  fly.moveRight(axis("KeyD", "KeyA") * speed);
+  camera.position.y += axis("KeyE", "KeyQ") * speed;
+}
+
+function describe(obj) {
+  let tris = 0;
+  const maps = new Set();
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    for (const m of [o.material].flat()) if (m.map) maps.add(m.map);
+  });
+  return `${Math.round(tris).toLocaleString("en-US")} tris · ${maps.size} tex`;
+}
+
+function fail(msg) {
+  $("loadText").className = "error-banner";
+  $("loadText").textContent = msg;
+  $("fill").style.width = "0";
+}
+
+async function fetchObjGroup(dir, file, trackProgress = true) {
+  let obj;
+  if (/\.(glb|gltf)$/i.test(file)) {
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(dir + file, (e) => {
+      if (trackProgress && e.lengthComputable) $("fill").style.width = `${(100 * e.loaded / e.total).toFixed(0)}%`;
+    });
+    obj = gltf.scene || gltf.scenes?.[0];
+    if (!obj) throw new Error("Empty glTF scene.");
+  } else {
+    const mtl = await new MTLLoader().setPath(dir).loadAsync(file.replace(/\.obj$/i, ".mtl"));
+    mtl.preload();
+    obj = await new OBJLoader().setMaterials(mtl).setPath(dir).loadAsync(file, (e) => {
+      if (trackProgress && e.lengthComputable) $("fill").style.width = `${(100 * e.loaded / e.total).toFixed(0)}%`;
+    });
+  }
+  let shaded = false;
+  const convert = (source, vertexColors) => {
+    const map = source?.map ?? null;
+    if (map) {
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
+    }
+    shaded = true;
+    return new THREE.MeshLambertMaterial({
+      color: vertexColors ? 0xffffff : (source?.color ?? 0x888888),
+      vertexColors,
+      side: THREE.DoubleSide,
+    });
+  };
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    const vertexColors = Boolean(o.geometry.attributes.color);
+    o.material = Array.isArray(o.material)
+      ? o.material.map((m) => convert(m, vertexColors))
+      : convert(o.material, vertexColors);
+  });
+  if (shaded) {
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x404048, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(3, 6, 4);
+    scene.add(sun);
+  }
+  return obj;
+}
+
+function setupLayerToggle() {
+  if (!splatMesh || !objMesh) return;
+  const btn = $("btnLayerToggle");
+  btn.style.display = "inline-flex";
+  const modes = ["splat", "mesh", "hybrid"];
+  let idx = 0;
+  const applyLayer = () => {
+    const m = modes[idx];
+    splatMesh.visible = m === "splat" || m === "hybrid";
+    objMesh.visible = m === "mesh" || m === "hybrid";
+    btn.textContent = `View: ${m[0].toUpperCase() + m.slice(1)}`;
+    $("btnWire").hidden = m === "splat";
+  };
+  btn.onclick = () => {
+    idx = (idx + 1) % modes.length;
+    applyLayer();
+  };
+  applyLayer();
+}
+
+async function load() {
+  if (!modelUrl) return fail("Missing ?model=... query parameter.");
+  const dir = modelUrl.slice(0, modelUrl.lastIndexOf("/") + 1);
+  const file = modelUrl.slice(dir.length);
+  const isSplat = /\.(ply|spz)$/i.test(file);
+
+  try {
+    if (isSplat) {
+      await loadSplat(dir, file);
+    } else {
+      const obj = await fetchObjGroup(dir, file, true);
+      objMesh = obj;
+      model = obj;
+      scene.add(obj);
+      $("stats").textContent = describe(obj);
+      $("loader").remove();
+      fit();
+      window.__viewerReady = true;
+    }
+    await studio.init();
+  } catch (err) {
+    fail(`Could not open model:\n${err.message ?? err}`);
+  }
+}
+
+async function loadSplat(dir, file) {
+  const { SparkRenderer, SplatMesh } = await import("@sparkjsdev/spark");
+  const meta = await (await fetch(dir + "splat_frame.json")).json();
+  scene.add(new SparkRenderer({ renderer }));
+  const splat = new SplatMesh({ url: dir + file });
+  await splat.initialized;
+  new THREE.Matrix4().set(...meta.matrix).decompose(splat.position, splat.quaternion, splat.scale);
+  scene.add(splat);
+  splatMesh = splat;
+  model = splat;
+  splatBounds = new THREE.Box3(new THREE.Vector3(...meta.bounds[0]), new THREE.Vector3(...meta.bounds[1]));
+  startView = meta.view ?? null;
+  captureViews = meta.views ?? [];
+  const camParam = Number(qs.get("cam"));
+  if (captureViews.length && camParam > 0) {
+    startView = captureViews[Math.min(camParam, captureViews.length) - 1];
+    viewIndex = Math.min(camParam, captureViews.length) - 1;
+  }
+  grid.position.set(0, 0, 0);
+  grid.visible = false;
+  setPressed($("btnGrid"), false);
+  $("btnWire").hidden = true;
+  $("stats").textContent = `${meta.splats.toLocaleString("en-US")} splats`;
+  $("loader").remove();
+  fit();
+  window.__viewerReady = true;
+
+  // Quietly load aligned structural model.obj (or model.glb in static mode) in background for raycasting & Hybrid toggling
+  (async () => {
+    for (const candidate of ["model.obj", "model.glb"]) {
+      try {
+        const r = await fetch(dir + candidate, { method: "HEAD" });
+        if (!r.ok) continue;
+        const hiddenObj = await fetchObjGroup(dir, candidate, false);
+        hiddenObj.visible = false;
+        objMesh = hiddenObj;
+        scene.add(hiddenObj);
+        setupLayerToggle();
+        break;
+      } catch {}
+    }
+  })();
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  stepFly(dt);
+  if (orbit.enabled) orbit.update();
+  studio.stepFrame(dt, keys);
+  renderer.render(scene, camera);
+});
+
+load();
+</script>
+</body>
+</html>

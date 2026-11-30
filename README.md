@@ -33,7 +33,7 @@ Built upon open-source photogrammetry, Gaussian Splatting, WebGL visualization, 
 3. [Major Implemented Capabilities](#3-major-implemented-capabilities)
 4. [System Architecture](#4-system-architecture)
 5. [End-to-End Reconstruction & Spatial Navigation Workflows](#5-end-to-end-reconstruction--spatial-navigation-workflows)
-6. [Technology Stack](#6-technology-stack)
+6. [Technology Stack](#6-technology-stack)  
 7. [Hardware Requirements](#7-hardware-requirements)
 8. [Installation & Setup](#8-installation--setup)
 9. [Running SYMBIONEX-R](#9-running-symbionex-r)

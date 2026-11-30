@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "markers": [
+    {
+      "id": "ar_mx2xenj2",
+      "label": "Entrance Reference",
+      "physical_width_m": 0.2,
+      "world_position": [
+        -0.3616,
+        -0.0196,
+        9.2916
+      ],
+      "world_yaw_deg": 0
+    },
+    {
+      "id": "ar_mx2xew6a",
+      "label": "Entrance Reference",
+      "physical_width_m": 0.2,
+      "world_position": [
+        -0.2229,
+        -0.0088,
+        9.5122
+      ],
+      "world_yaw_deg": 0
+    }
+  ]
+}

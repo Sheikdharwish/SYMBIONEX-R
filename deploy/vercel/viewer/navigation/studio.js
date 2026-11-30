@@ -146,8 +146,7 @@ export class SymbionexStudio {
         return fallback;
       }
     };
-    const metadata = await fetchJson(`${base}/navigation/navigation_metadata.json`);
-    if (!metadata) throw new Error("Static navigation metadata not found.");
+    const metadata = await fetchJson(`${base}/navigation/navigation_metadata.json`, null);
     const poisFile = await fetchJson(`${base}/navigation/pois.json`, { pois: [] });
     const obstacles = await fetchJson(`${base}/navigation/obstacles.json`, null);
     const floorRegions = await fetchJson(`${base}/navigation/floor_regions.json`, null);
@@ -170,8 +169,8 @@ export class SymbionexStudio {
     await this.applyBundle({
       scene_id: this.sceneId,
       has_model_obj: true,
-      has_splat: Boolean(metadata.has_splat),
-      navigation_ready: metadata.status === "ready",
+      has_splat: Boolean(metadata?.has_splat),
+      navigation_ready: Boolean(metadata && metadata.status === "ready"),
       static_mode: true,
       using_browser_pois: usingBrowserPois,
       metadata,
@@ -257,6 +256,8 @@ export class SymbionexStudio {
       }
     } else if (!bundle.has_model_obj) {
       this._setNavBanner("warn", "Accurate structural navigation requires a geometry source (model.obj). Use 'Convert to Mesh' in the main workspace.");
+    } else if (this.staticMode) {
+      this._setNavBanner("warn", "No prebuilt NavMesh for this capture — 3D Orbit/Explore inspection active (or click Worker Build in Settings).");
     } else {
       this._setNavBanner("warn", "Navigation mesh not generated yet. Click 'Rebuild NavMesh' in Settings.");
     }

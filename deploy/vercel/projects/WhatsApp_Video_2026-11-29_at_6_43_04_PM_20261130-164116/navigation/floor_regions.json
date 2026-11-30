@@ -1,0 +1,163 @@
+{
+  "primary_floor": {
+    "floor_y": 0.4601,
+    "ceiling_y": null,
+    "floor_band": [
+      0.1101,
+      0.8101
+    ],
+    "floor_area_m2": 85.23,
+    "ceiling_area_m2": 0.0,
+    "has_ceiling": false,
+    "confidence": "high",
+    "elevated_candidates": [
+      {
+        "y": 0.841,
+        "area_m2": 1.06
+      },
+      {
+        "y": 1.001,
+        "area_m2": 0.29
+      },
+      {
+        "y": 1.321,
+        "area_m2": 0.42
+      },
+      {
+        "y": 3.961,
+        "area_m2": 0.57
+      },
+      {
+        "y": 4.041,
+        "area_m2": 1.75
+      },
+      {
+        "y": 4.121,
+        "area_m2": 0.82
+      }
+    ],
+    "notes": []
+  },
+  "regions": [
+    {
+      "id": 1,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 68,
+      "area_m2": 68.448,
+      "median_y": 0.3287,
+      "min_y": 0.1787,
+      "max_y": 0.8287,
+      "bounds_min": [
+        -3.2968,
+        0.1787,
+        -18.4251
+      ],
+      "bounds_max": [
+        3.1532,
+        0.8287,
+        7.3249
+      ]
+    },
+    {
+      "id": 6,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 42,
+      "area_m2": 26.261,
+      "median_y": -0.2713,
+      "min_y": -0.5713,
+      "max_y": -0.0713,
+      "bounds_min": [
+        -1.6968,
+        -0.5713,
+        15.2249
+      ],
+      "bounds_max": [
+        3.1532,
+        -0.0713,
+        27.8749
+      ]
+    },
+    {
+      "id": 3,
+      "walkable": false,
+      "reason": "elevated_surface_rejected",
+      "poly_count": 5,
+      "area_m2": 1.926,
+      "median_y": 4.0787,
+      "min_y": 3.9287,
+      "max_y": 4.2287,
+      "bounds_min": [
+        2.9532,
+        3.9287,
+        5.5749
+      ],
+      "bounds_max": [
+        4.7032,
+        4.2287,
+        7.3749
+      ]
+    },
+    {
+      "id": 4,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 3,
+      "area_m2": 1.805,
+      "median_y": -0.6213,
+      "min_y": -1.0713,
+      "max_y": -0.2713,
+      "bounds_min": [
+        -2.7968,
+        -1.0713,
+        5.8249
+      ],
+      "bounds_max": [
+        -0.7468,
+        -0.2713,
+        7.3749
+      ]
+    },
+    {
+      "id": 5,
+      "walkable": false,
+      "reason": "small_isolated_fragment",
+      "poly_count": 1,
+      "area_m2": 0.255,
+      "median_y": -0.1213,
+      "min_y": -0.2213,
+      "max_y": -0.0713,
+      "bounds_min": [
+        2.0532,
+        -0.2213,
+        15.0749
+      ],
+      "bounds_max": [
+        3.1032,
+        -0.0713,
+        15.5749
+      ]
+    },
+    {
+      "id": 2,
+      "walkable": false,
+      "reason": "small_isolated_fragment",
+      "poly_count": 1,
+      "area_m2": 0.22,
+      "median_y": -0.1713,
+      "min_y": -0.4213,
+      "max_y": -0.1213,
+      "bounds_min": [
+        -3.1468,
+        -0.4213,
+        4.9749
+      ],
+      "bounds_max": [
+        -2.5968,
+        -0.1213,
+        5.9249
+      ]
+    }
+  ]
+}

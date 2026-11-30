@@ -1,0 +1,23 @@
+{
+  "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+  "options": {
+    "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+    "quality": "normal",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false
+  },
+  "frames": 80,
+  "registered": 72,
+  "triangles": 172822,
+  "scale": 2.3914923717640413,
+  "size_m": [
+    28.17,
+    2.66,
+    0.88
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "minutes": 9.0
+}

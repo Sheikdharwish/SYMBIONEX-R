@@ -74,6 +74,25 @@ class StaticExportTest(unittest.TestCase):
         self.assertNotIn("/api/jobs", index_html)
         self.assertNotIn("127.0.0.1", index_html)
 
+    def test_export_bundle_allows_scene_without_navmesh(self):
+        splat_only = self.root / "projects" / "ar_no_nav" / "output"
+        splat_only.mkdir(parents=True)
+        _make_two_room_obj(splat_only / "model.obj")
+        deploy_dir = self.root / "deploy_no_nav"
+        manifest = static_export.export_static_bundle(
+            ["ar_no_nav"],
+            deploy_dir,
+            projects_root=self.root / "projects",
+            root=self.root,
+            web_optimize=True,
+        )
+        self.assertEqual(manifest["scene_count"], 1)
+        scene = manifest["scenes"][0]
+        self.assertFalse(scene["has_navigation"])
+        self.assertTrue(scene["has_mesh"])
+        self.assertIsNotNone(scene["glb_optimization"])
+        self.assertTrue(scene["glb_optimization"]["quantized"])
+
 
 if __name__ == "__main__":
     unittest.main()

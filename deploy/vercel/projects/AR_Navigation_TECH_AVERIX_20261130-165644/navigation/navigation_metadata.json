@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "not_generated",
+  "has_splat": true,
+  "exported_web_mesh": "output/model.glb",
+  "glb_verification": {
+    "triangles": 8919,
+    "vertices": 4464,
+    "quantized": true,
+    "max_tex_dim": 2048,
+    "glb_bytes": 369320,
+    "source_obj_bytes": 1030068,
+    "bounds_min": [
+      -0.12627799808979034,
+      1.1470400094985962,
+      -0.25328201055526733
+    ],
+    "bounds_max": [
+      1.1306079626083374,
+      1.693261981010437,
+      1.5698339939117432
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "primary_floor": {
+    "floor_y": 0.5403,
+    "ceiling_y": null,
+    "floor_band": [
+      0.1903,
+      0.8903
+    ],
+    "floor_area_m2": 21.46,
+    "ceiling_area_m2": 0.0,
+    "has_ceiling": false,
+    "confidence": "high",
+    "elevated_candidates": [
+      {
+        "y": 1.036,
+        "area_m2": 0.27
+      },
+      {
+        "y": 1.116,
+        "area_m2": 0.33
+      },
+      {
+        "y": 1.756,
+        "area_m2": 0.33
+      },
+      {
+        "y": 1.836,
+        "area_m2": 0.25
+      }
+    ],
+    "notes": []
+  },
+  "regions": [
+    {
+      "id": 1,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 31,
+      "area_m2": 8.334,
+      "median_y": 0.5835,
+      "min_y": 0.4835,
+      "max_y": 0.7835,
+      "bounds_min": [
+        -9.6672,
+        0.4835,
+        -1.3959
+      ],
+      "bounds_max": [
+        1.8328,
+        0.7835,
+        1.1541
+      ]
+    },
+    {
+      "id": 2,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 10,
+      "area_m2": 1.603,
+      "median_y": 0.5835,
+      "min_y": 0.5835,
+      "max_y": 0.7335,
+      "bounds_min": [
+        5.0828,
+        0.5835,
+        -0.5459
+      ],
+      "bounds_max": [
+        8.8328,
+        0.7335,
+        0.2541
+      ]
+    },
+    {
+      "id": 3,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 1,
+      "area_m2": 0.542,
+      "median_y": 0.6335,
+      "min_y": 0.5835,
+      "max_y": 0.6335,
+      "bounds_min": [
+        11.3328,
+        0.5835,
+        -0.3459
+      ],
+      "bounds_max": [
+        12.8328,
+        0.6335,
+        0.2041
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "height_band": [
+    0.351,
+    1.961
+  ],
+  "obstacle_count": 2,
+  "obstacles": [
+    {
+      "id": "obs_1",
+      "kind": "wall_or_partition",
+      "footprint_m2": 4.3,
+      "height_m": 1.52,
+      "center": [
+        0.601,
+        0.969,
+        -1.472
+      ],
+      "bounds_xz": [
+        [
+          -1.199,
+          -4.872
+        ],
+        [
+          2.401,
+          1.928
+        ]
+      ]
+    },
+    {
+      "id": "obs_2",
+      "kind": "wall_or_partition",
+      "footprint_m2": 1.48,
+      "height_m": 1.35,
+      "center": [
+        -0.849,
+        0.888,
+        -1.022
+      ],
+      "bounds_xz": [
+        [
+          -1.299,
+          -3.872
+        ],
+        [
+          -0.399,
+          1.828
+        ]
+      ]
+    }
+  ]
+}

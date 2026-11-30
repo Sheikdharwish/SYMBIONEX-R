@@ -1,0 +1,90 @@
+{
+  "primary_floor": {
+    "floor_y": 0.0263,
+    "ceiling_y": 2.6548,
+    "floor_band": [
+      -0.3237,
+      0.3763
+    ],
+    "floor_area_m2": 12.28,
+    "ceiling_area_m2": 13.0,
+    "has_ceiling": true,
+    "confidence": "high",
+    "elevated_candidates": [
+      {
+        "y": 0.415,
+        "area_m2": 1.07
+      },
+      {
+        "y": 0.495,
+        "area_m2": 1.19
+      }
+    ],
+    "notes": [
+      "Camera trajectory prior floor_y≈0.00m (n=72 views).",
+      "Detected ceiling at y≈2.65m (13.0 m²)."
+    ]
+  },
+  "regions": [
+    {
+      "id": 3,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 13,
+      "area_m2": 1.936,
+      "median_y": 0.0569,
+      "min_y": -0.0431,
+      "max_y": 0.1569,
+      "bounds_min": [
+        -0.2203,
+        -0.0431,
+        -3.3028
+      ],
+      "bounds_max": [
+        0.1297,
+        0.1569,
+        3.5972
+      ]
+    },
+    {
+      "id": 2,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 7,
+      "area_m2": 1.505,
+      "median_y": 0.1069,
+      "min_y": 0.0069,
+      "max_y": 0.2069,
+      "bounds_min": [
+        -0.2203,
+        0.0069,
+        -8.8028
+      ],
+      "bounds_max": [
+        0.1297,
+        0.2069,
+        -3.7528
+      ]
+    },
+    {
+      "id": 1,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 4,
+      "area_m2": 0.511,
+      "median_y": 0.5069,
+      "min_y": 0.4569,
+      "max_y": 0.5569,
+      "bounds_min": [
+        -0.2203,
+        0.4569,
+        -23.3528
+      ],
+      "bounds_max": [
+        0.2297,
+        0.5569,
+        -21.5028
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "pois": [
+    {
+      "id": "poi_156a3f02",
+      "name": "venting machine",
+      "description": "",
+      "category": "Custom",
+      "aliases": [],
+      "anchor": [
+        7.28157,
+        0.56602,
+        0.87924
+      ],
+      "approach": [
+        7.33917,
+        0.5835,
+        0.2456
+      ],
+      "camera_view": {
+        "position": [
+          1.1883,
+          1.27973,
+          -0.38004
+        ],
+        "target": [
+          3.20375,
+          1.16956,
+          -0.2341
+        ]
+      },
+      "floor_id": 0,
+      "created_at": "2026-11-30T13:58:55+00:00",
+      "updated_at": "2026-11-30T13:58:55+00:00"
+    },
+    {
+      "id": "poi_40de1b80",
+      "name": "Room 418",
+      "description": "",
+      "category": "Custom",
+      "aliases": [],
+      "anchor": [
+        34.10028,
+        0.5403,
+        -0.79628
+      ],
+      "approach": [
+        34.10028,
+        0.5403,
+        -0.79628
+      ],
+      "camera_view": {
+        "position": [
+          0.86479,
+          1.29741,
+          -0.40346
+        ],
+        "target": [
+          3.20375,
+          1.16956,
+          -0.2341
+        ]
+      },
+      "floor_id": 0,
+      "created_at": "2026-11-30T13:59:31+00:00",
+      "updated_at": "2026-11-30T13:59:31+00:00"
+    },
+    {
+      "id": "poi_ae4f0509",
+      "name": "kit",
+      "description": "",
+      "category": "Custom",
+      "aliases": [],
+      "anchor": [
+        7.41044,
+        1.12952,
+        0.93233
+      ],
+      "approach": [
+        7.43283,
+        0.5835,
+        0.25412
+      ],
+      "camera_view": {
+        "position": [
+          3.16331,
+          1.1116,
+          -0.3504
+        ],
+        "target": [
+          5.15953,
+          1.06526,
+          -0.23665
+        ]
+      },
+      "floor_id": 0,
+      "created_at": "2026-11-30T14:04:54+00:00",
+      "updated_at": "2026-11-30T14:04:54+00:00"
+    },
+    {
+      "id": "poi_26e1caee",
+      "name": "Lift",
+      "description": "",
+      "category": "Custom",
+      "aliases": [],
+      "anchor": [
+        5.5743,
+        0.64403,
+        5.409
+      ],
+      "approach": [
+        6.88283,
+        0.5835,
+        0.20412
+      ],
+      "camera_view": {
+        "position": [
+          5.11893,
+          1.32938,
+          -2.21871
+        ],
+        "target": [
+          5.15953,
+          1.06526,
+          -0.23665
+        ]
+      },
+      "floor_id": 0,
+      "created_at": "2026-11-30T14:06:01+00:00",
+      "updated_at": "2026-11-30T14:06:01+00:00"
+    }
+  ]
+}

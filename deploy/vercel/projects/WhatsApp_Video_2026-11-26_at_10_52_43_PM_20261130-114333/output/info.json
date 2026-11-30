@@ -1,0 +1,31 @@
+{
+  "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+  "options": {
+    "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+    "quality": "fast",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false
+  },
+  "frames": 47,
+  "registered": 43,
+  "triangles": 133538,
+  "scale": 2.9719526011325175,
+  "size_m": [
+    31.98,
+    2.86,
+    1.09
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "timings_s": {
+    "frames": 4.91,
+    "sfm": 13.71,
+    "mvs": 135.22,
+    "orient": 0.69,
+    "splat": 170.1,
+    "total": 324.85
+  },
+  "minutes": 5.4
+}

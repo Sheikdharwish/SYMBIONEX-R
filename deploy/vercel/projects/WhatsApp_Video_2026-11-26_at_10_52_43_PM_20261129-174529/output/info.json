@@ -1,0 +1,23 @@
+{
+  "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+  "options": {
+    "video": "WhatsApp_Video_2026-11-26_at_10.52.43_PM.mp4",
+    "quality": "normal",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false
+  },
+  "frames": 80,
+  "registered": 74,
+  "triangles": 212122,
+  "scale": 2.4673088221921184,
+  "size_m": [
+    28.35,
+    2.59,
+    0.92
+  ],
+  "seam_leveling": false,
+  "splat_error": "Not enough memory for Gaussian splat: currently 1.8 GB available. Top memory users: python 3.1 GB, GoogleDriveFS 1.5 GB, Antigravity IDE 1.0 GB, msedgewebview2 0.7 GB.",
+  "minutes": 6.9
+}

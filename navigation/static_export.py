@@ -1,22 +1,26 @@
 """Builds a self-contained static public deployment bundle for SYMBIONEX-R (no Python, COLMAP, OpenMVS, or GPU needed).
 
-Supports both single-scene exports and multi-scene static sites (e.g. Vercel):
+Supports single-scene or multi-scene exports with lossless/quantized binary GLB meshes and Spark SPZ splats:
     python -m navigation.static_export <scene_id> [output_dir]
-    python -m navigation.static_export --scenes <id1> [<id2> ...] --out deploy/vercel [--raw]
+    python -m navigation.static_export --scenes <id1> [<id2> ...] --out deploy/vercel [--raw] [--max-tex 2048]
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import html
+import io
 import json
+import os
 import shutil
 import struct
-import sys
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 from core.tools import ROOT
 from navigation.storage import EXAMPLE_SCENE_ID, resolve_scene_dirs
@@ -26,6 +30,21 @@ GITHUB_HARD_BYTES = 100 * 1024 * 1024
 VERCEL_CLI_HOBBY_BYTES = 100 * 1000 * 1000
 
 SAFE_META_IMAGES = (".png", ".jpg", ".jpeg", ".webp")
+
+_SCENE_TITLE_MAP = {
+    "college_cit_20261130-182125": "CIT Campus — Main Corridor & Register Office",
+    "test_1_20261130-174247": "CIT Block Corridor — Room 418 & Lift (Hybrid Mesh + Splat)",
+    "AR_Navigation_TECH_AVERIX_20261130-165644": "TECH AVERIX AR Capture Showcase (3D Gaussian Splat)",
+    "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116": "Indoor Hall & Passage — Ultra-Fast Splat + Mesh",
+    "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333": "Indoor Walkway & Kit Zone (POIs + AR Markers)",
+    "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529": "Indoor Walkway Scan — Balanced Mesh + POIs",
+    "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829": "Large Hall & Corridor — Max Quality Mesh + Splat",
+    "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403": "Indoor Hall Reconstruction — Balanced Mesh",
+    "WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611": "Long Indoor Wing — Fast Mesh + NavMesh (90.1 m²)",
+    "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355": "Corridor Multi-Material Scan — High Detail Mesh + Splat",
+    "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810": "Corridor Hybrid Scan — Mesh + Splat",
+    "20261129-150649-1ce1fd_20261129-150650": "Multi-View Photo Batch Reconstruction (Path 1 & 2)",
+}
 
 
 def _pad4(data: bytes, fill: bytes = b"\x00") -> bytes:
@@ -54,10 +73,44 @@ def _parse_mtl(mtl_path: Path) -> dict[str, Path]:
     return mapping
 
 
-def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
-    """Converts an OpenMVS/textured Wavefront OBJ + MTL into a lossless-geometry binary glTF 2.0 (.glb).
+def _prepare_texture_bytes(tex_path: Path, max_tex_dim: int | None) -> tuple[bytes, str]:
+    """Loads texture image, optionally resizing large >2K maps for fast web GPU memory usage."""
+    suffix = tex_path.suffix.lower()
+    mime = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+    if not max_tex_dim:
+        return tex_path.read_bytes(), mime
+    try:
+        with Image.open(tex_path) as im:
+            w, h = im.size
+            if max(w, h) <= max_tex_dim:
+                return tex_path.read_bytes(), mime
+            scale = max_tex_dim / float(max(w, h))
+            resized = im.resize((max(64, int(round(w * scale))), max(64, int(round(h * scale)))), Image.Resampling.LANCZOS)
+            if resized.mode not in ("RGB", "RGBA"):
+                resized = resized.convert("RGB")
+            buf = io.BytesIO()
+            if mime == "image/png":
+                resized.save(buf, format="PNG", optimize=True)
+            else:
+                if resized.mode == "RGBA":
+                    resized = resized.convert("RGB")
+                resized.save(buf, format="JPEG", quality=86, optimize=True)
+                mime = "image/jpeg"
+            return buf.getvalue(), mime
+    except OSError:
+        return tex_path.read_bytes(), mime
 
-    Preserves exact float32 triangle vertices and embeds texture images cleanly without modifying source files.
+
+def convert_obj_to_glb(
+    obj_path: Path,
+    glb_path: Path,
+    quantize: bool = True,
+    max_tex_dim: int | None = 2048,
+) -> dict[str, Any]:
+    """Converts an OpenMVS/textured Wavefront OBJ + MTL into a binary glTF 2.0 (.glb).
+
+    Uses KHR_mesh_quantization (sub-millimetre INT16 normalized positions) and web-scaled textures
+    when enabled, preserving 100% of triangles without modifying source files.
     """
     verts: list[tuple[float, float, float]] = []
     uvs: list[tuple[float, float]] = []
@@ -114,6 +167,11 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
     v_arr = np.asarray(verts, dtype=np.float32)
     vt_arr = np.asarray(uvs, dtype=np.float32) if uvs else None
 
+    v_min_global = v_arr.min(axis=0)
+    v_max_global = v_arr.max(axis=0)
+    center = 0.5 * (v_min_global + v_max_global)
+    half_extent = np.maximum(0.5 * (v_max_global - v_min_global), 1e-6)
+
     mtl_path = (obj_path.parent / mtllib_name) if mtllib_name else obj_path.with_suffix(".mtl")
     mat_textures = _parse_mtl(mtl_path)
 
@@ -128,13 +186,15 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
     byte_cursor = 0
     total_tris = 0
 
-    def _append_view(raw_bytes: bytes, target: int | None = None) -> int:
+    def _append_view(raw_bytes: bytes, target: int | None = None, stride: int | None = None) -> int:
         nonlocal byte_cursor
         padded = _pad4(raw_bytes)
         idx = len(buffer_views)
         view: dict[str, Any] = {"buffer": 0, "byteOffset": byte_cursor, "byteLength": len(raw_bytes)}
         if target is not None:
             view["target"] = target
+        if stride is not None:
+            view["byteStride"] = stride
         buffer_views.append(view)
         bin_chunks.append(padded)
         byte_cursor += len(padded)
@@ -144,23 +204,40 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
         if not fv_list:
             continue
         fv_idx = np.asarray(fv_list, dtype=np.int64)
-        pos_buf = np.ascontiguousarray(v_arr[fv_idx], dtype="<f4")
-        total_tris += len(pos_buf) // 3
+        pos_raw = np.ascontiguousarray(v_arr[fv_idx], dtype=np.float32)
+        total_tris += len(pos_raw) // 3
 
-        pos_bv = _append_view(pos_buf.tobytes(), target=34962)
-        pos_acc = len(accessors)
-        accessors.append({
-            "bufferView": pos_bv,
-            "componentType": 5126,
-            "count": int(len(pos_buf)),
-            "type": "VEC3",
-            "min": [float(x) for x in pos_buf.min(axis=0)],
-            "max": [float(x) for x in pos_buf.max(axis=0)],
-        })
+        if quantize:
+            norm_pos = np.clip(np.round(((pos_raw - center) / half_extent) * 32767.0), -32767, 32767).astype("<i2")
+            pos_padded = np.zeros((len(norm_pos), 4), dtype="<i2")
+            pos_padded[:, :3] = norm_pos
+            pos_bv = _append_view(pos_padded.tobytes(), target=34962, stride=8)
+            pos_acc = len(accessors)
+            accessors.append({
+                "bufferView": pos_bv,
+                "componentType": 5122,
+                "normalized": True,
+                "count": int(len(norm_pos)),
+                "type": "VEC3",
+                "min": [int(x) for x in norm_pos.min(axis=0)],
+                "max": [int(x) for x in norm_pos.max(axis=0)],
+            })
+        else:
+            pos_f32 = np.ascontiguousarray(pos_raw, dtype="<f4")
+            pos_bv = _append_view(pos_f32.tobytes(), target=34962)
+            pos_acc = len(accessors)
+            accessors.append({
+                "bufferView": pos_bv,
+                "componentType": 5126,
+                "count": int(len(pos_f32)),
+                "type": "VEC3",
+                "min": [float(x) for x in pos_f32.min(axis=0)],
+                "max": [float(x) for x in pos_f32.max(axis=0)],
+            })
 
         attrs: dict[str, int] = {"POSITION": pos_acc}
         fvt_idx = np.asarray(fvt_list, dtype=np.int64)
-        has_uv = vt_arr is not None and len(fvt_idx) == len(pos_buf) and bool(np.all(fvt_idx >= 0))
+        has_uv = vt_arr is not None and len(fvt_idx) == len(pos_raw) and bool(np.all(fvt_idx >= 0))
         tex_path = mat_textures.get(mat_name)
         if has_uv:
             uv_gltf = np.array(vt_arr[fvt_idx], dtype=np.float32, copy=True)
@@ -194,10 +271,7 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
         }
         if tex_path and tex_path.is_file() and has_uv:
             if tex_path not in tex_cache:
-                img_bytes = tex_path.read_bytes()
-                mime = "image/png" if tex_path.suffix.lower() == ".png" else (
-                    "image/webp" if tex_path.suffix.lower() == ".webp" else "image/jpeg"
-                )
+                img_bytes, mime = _prepare_texture_bytes(tex_path, max_tex_dim)
                 img_bv = _append_view(img_bytes)
                 img_idx = len(images)
                 images.append({"bufferView": img_bv, "mimeType": mime})
@@ -208,17 +282,25 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
         materials.append(mat_def)
         primitives.append({"attributes": attrs, "material": mat_idx, "mode": 4})
 
+    node_def: dict[str, Any] = {"mesh": 0, "name": "ReconstructedMesh"}
+    if quantize:
+        node_def["translation"] = [float(x) for x in center]
+        node_def["scale"] = [float(x) for x in half_extent]
+
     gltf_doc: dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "SYMBIONEX-R Static Deployment Exporter"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": "ReconstructedMesh"}],
+        "nodes": [node_def],
         "meshes": [{"name": "ReconstructedMesh", "primitives": primitives}],
         "materials": materials,
         "bufferViews": buffer_views,
         "accessors": accessors,
         "buffers": [{"byteLength": byte_cursor}],
     }
+    if quantize:
+        gltf_doc["extensionsUsed"] = ["KHR_mesh_quantization"]
+        gltf_doc["extensionsRequired"] = ["KHR_mesh_quantization"]
     if textures:
         gltf_doc["textures"] = textures
         gltf_doc["images"] = images
@@ -236,16 +318,52 @@ def convert_obj_to_glb(obj_path: Path, glb_path: Path) -> dict[str, Any]:
         fp.write(struct.pack("<II", len(bin_bytes), 0x004E4942))
         fp.write(bin_bytes)
 
-    v_min = [float(x) for x in v_arr.min(axis=0)]
-    v_max = [float(x) for x in v_arr.max(axis=0)]
     return {
         "triangles": total_tris,
         "vertices": int(len(v_arr)),
+        "quantized": quantize,
+        "max_tex_dim": max_tex_dim,
         "glb_bytes": glb_path.stat().st_size,
         "source_obj_bytes": obj_path.stat().st_size,
-        "bounds_min": v_min,
-        "bounds_max": v_max,
+        "bounds_min": [float(x) for x in v_min_global],
+        "bounds_max": [float(x) for x in v_max_global],
     }
+
+
+def convert_ply_to_spz(ply_path: Path, spz_path: Path, root: Path = ROOT) -> bool:
+    """Compresses a Gaussian Splat .ply to Spark native .spz (~10x smaller) using vendored Spark WASM."""
+    spark_mod = root / "viewer" / "vendor_src" / "node_modules" / "@sparkjsdev" / "spark" / "dist" / "spark.module.js"
+    node_bin = shutil.which("node")
+    if not spark_mod.is_file() or not node_bin:
+        return False
+
+    spz_path.parent.mkdir(parents=True, exist_ok=True)
+    script = (
+        "import fs from 'node:fs';\n"
+        "import { pathToFileURL } from 'node:url';\n"
+        f"const mod = await import({json.dumps(spark_mod.as_uri())});\n"
+        "await new Promise(r => setTimeout(r, 250));\n"
+        "const plyBytes = new Uint8Array(fs.readFileSync(process.argv[2]));\n"
+        "const res = await mod.transcodeSpz({ inputs: [{ fileBytes: plyBytes, pathOrUrl: 'splat.ply' }] });\n"
+        "fs.writeFileSync(process.argv[3], res.fileBytes);\n"
+    )
+    with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as tf:
+        tf.write(script)
+        script_path = Path(tf.name)
+    try:
+        proc = subprocess.run(
+            [node_bin, str(script_path), str(ply_path), str(spz_path)],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        return proc.returncode == 0 and spz_path.is_file() and spz_path.stat().st_size > 0
+    finally:
+        try:
+            script_path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def _sanitize_info_json(info: dict[str, Any]) -> dict[str, Any]:
@@ -270,7 +388,7 @@ def _render_vercel_json() -> dict[str, Any]:
                 "headers": [
                     {"key": "X-Content-Type-Options", "value": "nosniff"},
                     {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
-                    {"key": "X-Frame-Options", "value": "SAMEORIGIN"},
+                    {"key": "Content-Security-Policy", "value": "frame-ancestors 'self'"},
                 ],
             },
             {
@@ -316,7 +434,7 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SYMBIONEX-R · Public Spatial Intelligence &amp; 3D Studio</title>
-<meta name="description" content="SYMBIONEX-R by TECH AVERIX — Interactive 3D digital twin explorer with browser-side Recast WebAssembly pathfinding, POI spatial search, and indoor navigation.">
+<meta name="description" content="SYMBIONEX-R by TECH AVERIX — Interactive 3D digital twin explorer with Three.js Mesh, Spark 3D Gaussian Splats, Recast WebAssembly pathfinding, POI search, and indoor navigation.">
 <link rel="icon" type="image/png" href="/web/assets/symbionex-logo.png">
 <link rel="stylesheet" href="/web/styles.css">
 <style>
@@ -329,9 +447,15 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
   .poi-chip-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }}
   .poi-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-default); background: var(--bg-surface-2); color: var(--text-primary); font-size: 12px; text-decoration: none; cursor: pointer; }}
   .poi-chip:hover {{ border-color: var(--gold); color: var(--gold); }}
-  .floormap-thumb {{ width: 100%; max-height: 160px; object-fit: contain; background: #0c0d10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 4px; }}
+  .floormap-thumb {{ width: 100%; max-height: 155px; object-fit: contain; background: #0c0d10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 4px; }}
   .cli-box {{ font: 11.5px/1.45 var(--font-mono); background: #0b0d10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 9px 10px; color: var(--text-secondary); overflow-x: auto; }}
-  .pub-footer {{ margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-muted); }}
+  .viewer-frame {{ background: #0b0d10; }}
+  .viewer-status-overlay {{ position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(11, 13, 16, 0.88); color: var(--text-secondary); padding: 20px; text-align: center; z-index: 4; }}
+  .viewer-status-overlay.show {{ display: flex; }}
+  .filter-pills {{ display: flex; gap: 6px; flex-wrap: wrap; }}
+  .filter-pill {{ padding: 4px 10px; font-size: 11.5px; border-radius: 999px; border: 1px solid var(--border-default); background: var(--bg-surface-2); color: var(--text-secondary); cursor: pointer; }}
+  .filter-pill.active {{ border-color: var(--gold); color: var(--gold); background: rgba(214, 181, 116, 0.12); }}
+  .pub-footer {{ margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-muted); }}
   .pub-footer a {{ color: var(--text-secondary); text-decoration: none; }}
   .pub-footer a:hover {{ color: var(--gold); }}
 </style>
@@ -356,13 +480,13 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
 
     <div class="header-status" aria-label="Deployment and runtime status">
       <div class="meta-pill" title="Verified competition team">TECH AVERIX · Namma Space 2026–27</div>
-      <div class="meta-pill">{scene_count_text} · {total_mb:.1f} MB Bundle</div>
-      <div class="status-pill ok" aria-live="polite">Browser WASM Active (Recast · Three.js · Fuse.js)</div>
+      <div class="meta-pill">{scene_count_text} · {total_mb:.1f} MB</div>
+      <div class="status-pill ok" aria-live="polite">Browser WASM Active (Recast · Three.js · Spark · Fuse.js)</div>
     </div>
   </header>
 
   <main class="workstation-grid">
-    <!-- Left Rail: Cloud Runtime Capabilities, Active Scene Controls & Local Engine Guide -->
+    <!-- Left Rail: Cloud Runtime Capabilities, Active Scene Inspector & Local Workstation Guide -->
     <aside class="config-rail" aria-label="Public runtime controls and architecture">
       <section class="panel" aria-labelledby="headingCloud">
         <div class="panel-head">
@@ -371,19 +495,19 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
             <span>Public Spatial Runtime</span>
           </h2>
         </div>
-        <p class="section-sub">Explore team-captured 3D digital twins directly in your browser without Python, CUDA, or local tools installed.</p>
+        <p class="section-sub">Explore all team-captured 3D digital twins (Textured Meshes, Gaussian Splats &amp; Indoor NavMeshes) directly in your browser.</p>
 
         <div class="cap-list">
-          <div class="cap-row"><span>Textured 3D Reconstruction Viewer</span><span class="cap-state-live">ACTIVE</span></div>
+          <div class="cap-row"><span>Textured GLB + Gaussian Splat Viewer</span><span class="cap-state-live">ACTIVE</span></div>
           <div class="cap-row"><span>Recast &amp; Detour WASM Pathfinding</span><span class="cap-state-live">ACTIVE</span></div>
           <div class="cap-row"><span>Fuse.js POI Search &amp; Floor Map</span><span class="cap-state-live">ACTIVE</span></div>
           <div class="cap-row"><span>Collision-Aware Walk Nav (WASD)</span><span class="cap-state-live">ACTIVE</span></div>
           <div class="cap-row"><span>Mobile AR Companion (Static)</span><span class="cap-state-live">ACTIVE</span></div>
-          <div class="cap-row"><span>Video / Image CUDA Reconstruction</span><span class="cap-state-local">LOCAL GPU</span></div>
+          <div class="cap-row"><span>New Video CUDA Reconstruction</span><span class="cap-state-local">LOCAL GPU</span></div>
         </div>
 
         <div class="cloud-note">
-          <strong>Honest Architecture Note:</strong> New smartphone video-to-3D reconstruction runs COLMAP CUDA, OpenMVS, and Brush on a local RTX GPU workstation (<code>python web_app.py</code>) or dedicated GPU backend. This public Vercel deployment serves authorized reconstructed digital twins for interactive 3D inspection and browser-side WebAssembly navigation. Visitor POI additions stay in your browser <code>localStorage</code> and do not alter shared published files.
+          <strong>Architecture Note:</strong> Generating brand-new 3D reconstructions from raw smartphone videos runs FFmpeg, COLMAP CUDA, OpenMVS, and Brush on a local RTX GPU workstation (<code>python web_app.py</code>) or dedicated GPU worker backend. This Vercel deployment serves our reconstructed digital twins with browser-native 3D rendering and WebAssembly spatial navigation. Visitor POI edits persist locally in your browser <code>localStorage</code>.
         </div>
       </section>
 
@@ -394,7 +518,7 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
             <span>Active Scene Inspector</span>
           </h2>
         </div>
-        <div id="activeSceneSummary" class="section-sub">Select a scene from the Spatial Library or launch directly below.</div>
+        <div id="activeSceneSummary" class="section-sub">Click any model card in the Spatial Library to switch views, inspect POIs, or launch navigation.</div>
         <div id="activePoiChips" class="poi-chip-row"></div>
         <img id="activeFloorMap" class="floormap-thumb" alt="Indoor floor map preview" style="display:none;">
         <div class="row" id="activeQuickActions"></div>
@@ -407,7 +531,7 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
             <span>Run Full Pipeline Locally</span>
           </h2>
         </div>
-        <p class="section-sub">To upload new indoor videos and generate fresh 3D digital twins with CUDA acceleration:</p>
+        <p class="section-sub">Clone the source repository on Windows with an NVIDIA GPU to upload videos/photos and run Ultra-Fast 3D reconstruction:</p>
         <div class="cli-box">git clone https://github.com/Sheikdharwish/SYMBIONEX-R.git<br>python setup_tools.py<br>python web_app.py --port 8766</div>
         <div class="row">
           <a class="btn btn-compact" href="https://github.com/Sheikdharwish/SYMBIONEX-R" target="_blank" rel="noopener">GitHub Repository ↗</a>
@@ -416,7 +540,7 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
       </section>
     </aside>
 
-    <!-- Right Workspace: Embedded Interactive Studio + Published Scene Library -->
+    <!-- Right Workspace: Dominant Spatial Preview + Full Published Spatial Library -->
     <div class="workspace-stage">
       <section class="viewer-card" aria-label="Spatial 3D Preview">
         <div class="viewer-head">
@@ -434,11 +558,15 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
         <div id="viewerContainer" class="viewer-container">
           <div class="viewer-empty" id="viewerEmpty">
             <div class="viewer-empty-inner">
-              <h3>Loading SYMBIONEX-R Spatial Environment…</h3>
-              <p>Initializing Three.js renderer and Recast Navigation WebAssembly.</p>
+              <h3>Select a 3D model below or loading initial scene…</h3>
+              <p>If your browser blocks embedded WebGL frames, click <strong>Open Fullscreen ↗</strong> above to open directly.</p>
             </div>
           </div>
-          <iframe id="viewerFrame" class="viewer-frame" title="SYMBIONEX-R 3D Spatial Navigation Studio"></iframe>
+          <div id="viewerFallback" class="viewer-status-overlay">
+            <div id="viewerFallbackText">Loading 3D environment in viewport…</div>
+            <a id="viewerFallbackBtn" class="btn primary btn-compact" href="{hero_url}" target="_blank" rel="noopener">Open Studio in Dedicated Tab ↗</a>
+          </div>
+          <iframe id="viewerFrame" class="viewer-frame" title="SYMBIONEX-R 3D Spatial Navigation Studio" allow="fullscreen; xr-spatial-tracking; accelerometer; gyroscope"></iframe>
         </div>
       </section>
 
@@ -447,14 +575,20 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <h2 id="headingLibrary" class="section-title">
               <span class="section-index">04</span>
-              <span>Published Spatial Library</span>
+              <span>Spatial Library</span>
             </h2>
             <span id="projCountBadge" class="meta-pill">Loading…</span>
+            <div class="filter-pills" id="filterPills">
+              <button type="button" class="filter-pill active" data-filter="all">All Scenes</button>
+              <button type="button" class="filter-pill" data-filter="splat">Has 3D Splat</button>
+              <button type="button" class="filter-pill" data-filter="pois">Has POIs</button>
+              <button type="button" class="filter-pill" data-filter="nav">NavMesh Ready</button>
+            </div>
           </div>
           <div class="library-tools-right">
             <div class="search-wrap">
               <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input id="projFilter" class="search-input" type="search" placeholder="Filter published scenes or POIs…" aria-label="Filter published scenes or POIs">
+              <input id="projFilter" class="search-input" type="search" placeholder="Filter reconstructed scenes or POIs…" aria-label="Filter reconstructed scenes or POIs">
             </div>
           </div>
         </div>
@@ -479,12 +613,47 @@ def _render_public_dashboard(manifest: dict[str, Any]) -> str:
 <script>
 const $ = (id) => document.getElementById(id);
 let publishedScenes = [];
+let activeFilter = "all";
+let loadWatchTimer = null;
 
 function loadSceneInFrame(url, title, badgeLabel, arUrl) {{
   if (!url) return;
   $("viewerEmpty").style.display = "none";
   const frame = $("viewerFrame");
+  const fb = $("viewerFallback");
+  fb.classList.remove("show");
+  $("viewerFallbackBtn").href = url;
+  if (loadWatchTimer) clearTimeout(loadWatchTimer);
+
   frame.style.display = "block";
+  frame.onload = () => {{
+    try {{
+      const w = frame.contentWindow;
+      const checkReady = () => {{
+        try {{
+          if (w && w.__viewerReady) {{
+            fb.classList.remove("show");
+            if (loadWatchTimer) clearTimeout(loadWatchTimer);
+            return;
+          }}
+        }} catch {{}}
+        setTimeout(checkReady, 350);
+      }};
+      checkReady();
+    }} catch {{}}
+  }};
+  loadWatchTimer = setTimeout(() => {{
+    try {{
+      if (!frame.contentWindow || !frame.contentWindow.__viewerReady) {{
+        $("viewerFallbackText").textContent = "Still downloading or your browser blocked the embedded WebGL frame — open directly in a full tab if needed:";
+        fb.classList.add("show");
+      }}
+    }} catch {{
+      $("viewerFallbackText").textContent = "Open this 3D model directly in a full browser tab:";
+      fb.classList.add("show");
+    }}
+  }}, 12000);
+
   frame.src = url;
   $("viewerTitle").textContent = title || "Spatial Preview";
   $("viewerModeBadge").textContent = badgeLabel || "Studio / NavMesh";
@@ -493,6 +662,8 @@ function loadSceneInFrame(url, title, badgeLabel, arUrl) {{
   if (arUrl) {{
     $("viewerArLink").href = arUrl;
     $("viewerArLink").style.display = "inline-flex";
+  }} else {{
+    $("viewerArLink").style.display = "none";
   }}
 }}
 
@@ -507,8 +678,8 @@ function setActiveInspector(sc) {{
   if (!sc) return;
   const infoParts = [];
   if (sc.triangles) infoParts.push(`${{Number(sc.triangles).toLocaleString()}} triangles`);
-  if (sc.registered && sc.frames) infoParts.push(`${{sc.registered}}/${{sc.frames}} registered cameras`);
-  if (sc.walkable_area_m2) infoParts.push(`${{sc.walkable_area_m2}} m² walkable floor`);
+  if (sc.registered && sc.frames) infoParts.push(`${{sc.registered}}/${{sc.frames}} cameras`);
+  if (sc.walkable_area_m2) infoParts.push(`${{sc.walkable_area_m2}} m² walkable`);
   if (Array.isArray(sc.size_m)) infoParts.push(`${{sc.size_m.join(" × ")}} m`);
   $("activeSceneSummary").textContent = `${{sc.display_name}} — ${{infoParts.join(" · ")}}`;
 
@@ -536,11 +707,13 @@ function setActiveInspector(sc) {{
 
   const qRow = $("activeQuickActions");
   qRow.innerHTML = "";
-  const actions = [
-    ["Walk Nav Mode", `${{sc.studio_viewer_url}}&mode=walk`, "primary", "Walk Nav"],
-    ["Full Indoor Map", `${{sc.studio_viewer_url}}&mode=map`, "", "Indoor Map"],
-  ];
-  if (sc.splat_viewer_url) actions.push(["3D Gaussian Splat", sc.splat_viewer_url, "", "3DGS Splat"]);
+  const actions = [];
+  if (sc.has_navigation) {{
+    actions.push(["Walk Nav Mode", `${{sc.studio_viewer_url}}&mode=walk`, "primary", "Walk Nav"]);
+    actions.push(["Full Indoor Map", `${{sc.studio_viewer_url}}&mode=map`, "", "Indoor Map"]);
+  }}
+  if (sc.splat_viewer_url) actions.push(["View Splat", sc.splat_viewer_url, "", "3DGS Splat"]);
+  if (sc.model_viewer_url) actions.push(["View Mesh", sc.model_viewer_url, "", "3D Mesh"]);
   for (const [label, url, cls, badge] of actions) {{
     const b = document.createElement("button");
     b.type = "button";
@@ -555,14 +728,16 @@ function renderScenes() {{
   const list = $("projList");
   list.innerHTML = "";
   const q = ($("projFilter").value || "").trim().toLowerCase();
-  const filtered = q
-    ? publishedScenes.filter((s) => {{
-        const hay = [s.scene_id, s.display_name, ...(s.pois || []).map((p) => p.name)].join(" ").toLowerCase();
-        return hay.includes(q);
-      }})
-    : publishedScenes;
+  const filtered = publishedScenes.filter((s) => {{
+    if (activeFilter === "splat" && !s.has_splat) return false;
+    if (activeFilter === "pois" && !(s.poi_count > 0)) return false;
+    if (activeFilter === "nav" && !s.has_navigation) return false;
+    if (!q) return true;
+    const hay = [s.scene_id, s.display_name, ...(s.pois || []).map((p) => p.name)].join(" ").toLowerCase();
+    return hay.includes(q);
+  }});
 
-  $("projCountBadge").textContent = `${{filtered.length}} scene${{filtered.length === 1 ? "" : "s"}}`;
+  $("projCountBadge").textContent = `${{filtered.length}} / ${{publishedScenes.length}} scene${{publishedScenes.length === 1 ? "" : "s"}}`;
   if (!filtered.length) {{
     list.innerHTML = '<div class="section-sub">No published scenes match your filter.</div>';
     return;
@@ -581,7 +756,7 @@ function renderScenes() {{
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"/><path d="M12 12L20 6.5M12 12L4 6.5M12 12V22"/></svg>
       </div>
       <div class="proj-title-wrap">
-        <div class="proj-name">${{sc.display_name}}</div>
+        <div class="proj-name" title="${{sc.display_name}}">${{sc.display_name}}</div>
         <div class="proj-subline">${{sc.scene_id}} · ${{(sc.formats || []).join(" + ")}}</div>
       </div>`;
     const badge = document.createElement("span");
@@ -608,7 +783,7 @@ function renderScenes() {{
     openBtn.textContent = "Open Studio";
     openBtn.onclick = () => {{
       setActiveInspector(sc);
-      loadSceneInFrame(sc.studio_viewer_url, `${{sc.display_name}} · SYMBIONEX-R Studio`, "Studio / NavMesh", sc.ar_url);
+      loadSceneInFrame(sc.studio_viewer_url, `${{sc.display_name}} · SYMBIONEX-R Studio`, sc.has_navigation ? "Studio / NavMesh" : "Studio / 3D", sc.ar_url);
     }};
     actions.appendChild(openBtn);
 
@@ -616,7 +791,7 @@ function renderScenes() {{
       const b = document.createElement("button");
       b.type = "button";
       b.className = "btn-compact";
-      b.textContent = sc.splat_viewer_url ? "View Mesh" : `View ${{sc.mesh_format || "GLB"}}`;
+      b.textContent = "View Mesh";
       b.onclick = () => {{
         setActiveInspector(sc);
         loadSceneInFrame(sc.model_viewer_url, `${{sc.display_name}} · ${{sc.model_file}}`, "3D Mesh", sc.ar_url);
@@ -634,7 +809,18 @@ function renderScenes() {{
       }};
       actions.appendChild(b);
     }}
-    if (sc.ar_url) {{
+    if (sc.geometry_viewer_url) {{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-compact";
+      b.textContent = "Geometry OBJ";
+      b.onclick = () => {{
+        setActiveInspector(sc);
+        loadSceneInFrame(sc.geometry_viewer_url, `${{sc.display_name}} · Geometry`, "Geometry", sc.ar_url);
+      }};
+      actions.appendChild(b);
+    }}
+    if (sc.has_navigation && sc.ar_url) {{
       const a = document.createElement("a");
       a.className = "btn ghost btn-compact";
       a.href = sc.ar_url;
@@ -655,15 +841,23 @@ async function boot() {{
     publishedScenes = data.scenes || [];
     renderScenes();
     if (publishedScenes.length) {{
-      const first = publishedScenes[0];
-      setActiveInspector(first);
-      loadSceneInFrame(first.studio_viewer_url, `${{first.display_name}} · SYMBIONEX-R Studio`, "Studio / NavMesh", first.ar_url);
+      // Auto-load a crisp, fast-loading scene first so mobile & Edge browsers render immediately
+      const fastDefault = publishedScenes.find((s) => s.has_splat && s.has_navigation && s.total_mb <= 25) || publishedScenes[0];
+      setActiveInspector(fastDefault);
+      loadSceneInFrame(fastDefault.studio_viewer_url, `${{fastDefault.display_name}} · SYMBIONEX-R Studio`, fastDefault.has_navigation ? "Studio / NavMesh" : "Studio / 3D", fastDefault.ar_url);
     }}
   }} catch (err) {{
     $("projList").innerHTML = `<div class="err-text" style="display:block;">Failed to load scenes.json: ${{err.message}}</div>`;
   }}
 }}
 
+document.querySelectorAll("#filterPills button").forEach((btn) => {{
+  btn.onclick = () => {{
+    activeFilter = btn.dataset.filter || "all";
+    document.querySelectorAll("#filterPills button").forEach((b) => b.classList.toggle("active", b === btn));
+    renderScenes();
+  }};
+}});
 $("projFilter").oninput = renderScenes;
 boot();
 </script>
@@ -673,10 +867,10 @@ boot();
 
 
 def _pretty_scene_title(scene_id: str) -> str:
+    if scene_id in _SCENE_TITLE_MAP:
+        return _SCENE_TITLE_MAP[scene_id]
     if scene_id == EXAMPLE_SCENE_ID:
         return "Example Scene"
-    if scene_id.startswith("college_cit"):
-        return "CIT Campus — Reconstructed Corridor & Hall"
     return scene_id
 
 
@@ -686,6 +880,7 @@ def export_static_bundle(
     projects_root: Path | None = None,
     root: Path = ROOT,
     web_optimize: bool = True,
+    max_tex_dim: int | None = 2048,
 ) -> dict[str, Any]:
     """Builds a self-contained static public deployment folder for one or more authorized scenes."""
     if not scene_ids:
@@ -705,7 +900,7 @@ def export_static_bundle(
         ignore=shutil.ignore_patterns("vendor_src", "__pycache__", "*.pyc"),
     )
 
-    # 2. Copy shared web design assets (CSS, self-hosted fonts, logo) without local upload index.html
+    # 2. Copy shared web design assets (CSS, self-hosted fonts, logo)
     dst_web = out_dir / "web"
     if dst_web.exists():
         shutil.rmtree(dst_web)
@@ -733,7 +928,6 @@ def export_static_bundle(
         if src_f.is_file():
             shutil.copy2(src_f, dst_lic / fname)
 
-    # Clean stale projects/ or examples/ inside out_dir so unpublished scenes are never left behind
     for sub in ("projects", "examples"):
         stale = out_dir / sub
         if stale.exists():
@@ -743,22 +937,34 @@ def export_static_bundle(
     exported_scenes: list[dict[str, Any]] = []
     for raw_sid in scene_ids:
         sid, scene_out, scene_nav = resolve_scene_dirs(raw_sid, proj_root, root)
-        if not (scene_nav / "navmesh.bin").is_file():
-            raise FileNotFoundError(f"Generate navigation assets first for '{sid}' before exporting static site.")
-
         rel_base = Path("examples") / "creatine-jar" if sid == EXAMPLE_SCENE_ID else Path("projects") / sid
         dst_scene = out_dir / rel_base
         dst_out = dst_scene / "output"
         dst_nav = dst_scene / "navigation"
         dst_out.mkdir(parents=True, exist_ok=True)
+        dst_nav.mkdir(parents=True, exist_ok=True)
 
-        # Navigation folder (NavMesh, metadata, map, POIs, obstacles, regions, calibration, AR markers)
-        shutil.copytree(scene_nav, dst_nav)
-        has_real_ar_markers = (dst_nav / "ar_markers.json").is_file()
+        has_nav = (scene_nav / "navmesh.bin").is_file()
+        has_real_ar_markers = False
+        if scene_nav.is_dir():
+            shutil.copytree(scene_nav, dst_nav, dirs_exist_ok=True)
+            has_real_ar_markers = (dst_nav / "ar_markers.json").is_file()
         if not has_real_ar_markers:
             (dst_nav / "ar_markers.json").write_text(json.dumps({"version": 1, "markers": []}, indent=2), encoding="utf-8")
+        if not (dst_nav / "pois.json").is_file():
+            (dst_nav / "pois.json").write_text(json.dumps({"version": 1, "pois": []}, indent=2), encoding="utf-8")
+        if not (dst_nav / "scale_calibration.json").is_file():
+            (dst_nav / "scale_calibration.json").write_text(json.dumps({"factor": 1.0}, indent=2), encoding="utf-8")
+        if not (dst_nav / "navigation_metadata.json").is_file():
+            (dst_nav / "navigation_metadata.json").write_text(
+                json.dumps({"schema_version": 1, "status": "not_generated", "has_splat": (scene_out / "splat.ply").is_file()}, indent=2),
+                encoding="utf-8",
+            )
+        if not (dst_nav / "obstacles.json").is_file():
+            (dst_nav / "obstacles.json").write_text(json.dumps({"obstacles": []}, indent=2), encoding="utf-8")
+        if not (dst_nav / "floor_regions.json").is_file():
+            (dst_nav / "floor_regions.json").write_text(json.dumps({"regions": []}, indent=2), encoding="utf-8")
 
-        # Sanitize and copy scene output without modifying source files
         src_obj = scene_out / "model.obj"
         mesh_rel_name: str | None = None
         mesh_format: str | None = None
@@ -766,7 +972,7 @@ def export_static_bundle(
 
         if src_obj.is_file() and web_optimize:
             dst_glb = dst_out / "model.glb"
-            glb_stats = convert_obj_to_glb(src_obj, dst_glb)
+            glb_stats = convert_obj_to_glb(src_obj, dst_glb, quantize=True, max_tex_dim=max_tex_dim)
             mesh_rel_name = "model.glb"
             mesh_format = "GLB"
         elif src_obj.is_file():
@@ -780,21 +986,26 @@ def export_static_bundle(
             mesh_format = "OBJ"
 
         splat_rel_name: str | None = None
-        if (scene_out / "splat.ply").is_file():
-            shutil.copy2(scene_out / "splat.ply", dst_out / "splat.ply")
-            splat_rel_name = "splat.ply"
+        src_ply = scene_out / "splat.ply"
+        if src_ply.is_file():
+            if web_optimize and convert_ply_to_spz(src_ply, dst_out / "splat.spz", root=root):
+                splat_rel_name = "splat.spz"
+            else:
+                shutil.copy2(src_ply, dst_out / "splat.ply")
+                splat_rel_name = "splat.ply"
             if (scene_out / "splat_frame.json").is_file():
                 shutil.copy2(scene_out / "splat_frame.json", dst_out / "splat_frame.json")
 
-        if (scene_out / "geometry").is_dir():
+        geom_rel_url: str | None = None
+        if (scene_out / "geometry").is_dir() and (scene_out / "geometry" / "primitives.obj").is_file():
             shutil.copytree(scene_out / "geometry", dst_out / "geometry")
+            geom_rel_url = f"/viewer/index.html?model=/{(rel_base / 'output' / 'geometry' / 'primitives.obj').as_posix()}&scene={sid}&static=1"
 
         info_data: dict[str, Any] = {}
         if (scene_out / "info.json").is_file():
             info_data = _sanitize_info_json(json.loads((scene_out / "info.json").read_text(encoding="utf-8")))
             (dst_out / "info.json").write_text(json.dumps(info_data, indent=2), encoding="utf-8")
 
-        # Update copied navigation_metadata.json source reference if converted to model.glb
         meta_file = dst_nav / "navigation_metadata.json"
         nav_meta: dict[str, Any] = {}
         if meta_file.is_file():
@@ -818,7 +1029,7 @@ def export_static_bundle(
         studio_url = f"/viewer/index.html?model={rel_primary_url}&scene={sid}&static=1"
         mesh_url = f"/viewer/index.html?model={rel_model_url}&scene={sid}&static=1"
         splat_url = f"/viewer/index.html?model={rel_splat_url}&scene={sid}&static=1" if rel_splat_url else None
-        ar_url = f"/viewer/ar.html?scene={sid}&static=1"
+        ar_url = f"/viewer/ar.html?scene={sid}&static=1" if has_nav else None
         floor_map_url = "/" + (rel_base / "navigation" / "floor_map.png").as_posix() if (dst_nav / "floor_map.png").is_file() else None
 
         scene_bytes = sum(f.stat().st_size for f in dst_scene.rglob("*") if f.is_file())
@@ -826,8 +1037,9 @@ def export_static_bundle(
         if mesh_format:
             formats.append(mesh_format)
         if splat_rel_name:
-            formats.append("3DGS")
-        formats.append("NavMesh")
+            formats.append("SPZ 3DGS" if splat_rel_name.endswith(".spz") else "3DGS")
+        if has_nav:
+            formats.append("NavMesh")
 
         exported_scenes.append({
             "scene_id": sid,
@@ -837,20 +1049,22 @@ def export_static_bundle(
             "registered": info_data.get("registered"),
             "frames": info_data.get("frames"),
             "size_m": info_data.get("size_m"),
-            "walkable_area_m2": (nav_meta.get("navmesh") or {}).get("walkable_area_m2"),
-            "walkable_regions": (nav_meta.get("navmesh") or {}).get("walkable_regions_count"),
+            "walkable_area_m2": (nav_meta.get("navmesh") or {}).get("walkable_area_m2") if has_nav else None,
+            "walkable_regions": (nav_meta.get("navmesh") or {}).get("walkable_regions_count") if has_nav else None,
             "poi_count": len(pois_list),
             "pois": [{"id": p.get("id"), "name": p.get("name"), "category": p.get("category")} for p in pois_list],
             "has_mesh": mesh_rel_name is not None,
             "mesh_format": mesh_format,
             "model_file": mesh_rel_name,
             "has_splat": splat_rel_name is not None,
-            "has_navigation": True,
+            "splat_file": splat_rel_name,
+            "has_navigation": has_nav,
             "has_ar_markers": has_real_ar_markers,
             "formats": formats,
             "studio_viewer_url": studio_url,
             "model_viewer_url": mesh_url if mesh_rel_name else None,
             "splat_viewer_url": splat_url,
+            "geometry_viewer_url": geom_rel_url,
             "ar_url": ar_url,
             "floor_map_url": floor_map_url,
             "total_bytes": scene_bytes,
@@ -873,7 +1087,7 @@ def export_static_bundle(
         })
 
     total_bytes = sum(r["bytes"] for r in asset_rows)
-    largest_assets = sorted(asset_rows, key=lambda r: r["bytes"], reverse=True)[:15]
+    largest_assets = sorted(asset_rows, key=lambda r: r["bytes"], reverse=True)[:20]
     manifest = {
         "product": "SYMBIONEX-R",
         "team": "TECH AVERIX",
@@ -919,7 +1133,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("legacy", nargs="*", help="Legacy positional usage: <scene_id> [output_dir]")
     parser.add_argument("--scenes", nargs="+", help="One or more authorized scene IDs to publish.")
     parser.add_argument("--out", default=str(ROOT / "dist_public"), help="Target self-contained output directory.")
-    parser.add_argument("--raw", action="store_true", help="Copy raw model.obj/.mtl/textures instead of converting to GLB.")
+    parser.add_argument("--raw", action="store_true", help="Copy raw model.obj/.mtl/textures/ply instead of GLB/SPZ.")
+    parser.add_argument("--max-tex", type=int, default=2048, help="Max texture dimension for GLB export (0 keeps full 8K).")
     args = parser.parse_args(argv)
 
     if args.scenes:
@@ -932,7 +1147,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 1
 
-    manifest = export_static_bundle(scene_ids, out_dir, web_optimize=not args.raw)
+    manifest = export_static_bundle(
+        scene_ids,
+        out_dir,
+        web_optimize=not args.raw,
+        max_tex_dim=None if args.max_tex <= 0 else args.max_tex,
+    )
     print(f"Exported {manifest['scene_count']} scene(s) to {out_dir.resolve()} ({manifest['total_size_mb']} MB, {manifest['file_count']} files)")
     return 0
 

@@ -1,0 +1,63 @@
+{
+  "video": "WhatsApp_Video_2026-11-29_at_6.43.04_PM.mp4",
+  "options": {
+    "video": "WhatsApp_Video_2026-11-29_at_6.43.04_PM.mp4",
+    "quality": "ultra",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false,
+    "resource_mode": "dedicated",
+    "progressive": true,
+    "use_cache": true,
+    "intelligent_keyframes": null
+  },
+  "frames": 132,
+  "registered": 74,
+  "triangles": 157590,
+  "scale": 3.312449607873916,
+  "size_m": [
+    43.69,
+    8.07,
+    3.85
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "timings_s": {
+    "frames": 4.08,
+    "sfm": 69.09,
+    "mvs": 181.56,
+    "mvs_detail": {
+      "patch_match_s": 162.93,
+      "fusion_s": 4.09,
+      "interface_s": 4.1,
+      "reconstruct_s": 3.29,
+      "clean_s": 0.08,
+      "texture_s": 7.05
+    },
+    "orient": 1.04,
+    "progressive_mesh_s": 256.09,
+    "nav_s": 1.13,
+    "splat": 223.92,
+    "total": 481.15
+  },
+  "progressive_mesh_s": 256.09,
+  "cache_hits": [],
+  "quality_gate": {
+    "passed": true,
+    "camera_registered": 74,
+    "camera_total": 132,
+    "registration_ratio": 0.561,
+    "sparse_components": 2,
+    "triangles": 157590,
+    "walkable_area_m2": 96.514,
+    "walkable_regions": 3,
+    "warnings": [
+      "Low registration share (56%).",
+      "Sparse model split into 2 disconnected camera components.",
+      "Walkable NavMesh contains 3 disconnected floor regions."
+    ],
+    "reasons": []
+  },
+  "minutes": 8.0
+}

@@ -1,0 +1,23 @@
+{
+  "video": "20261129-150649-1ce1fd",
+  "options": {
+    "video": "20261129-150649-1ce1fd",
+    "quality": "normal",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false
+  },
+  "frames": 17,
+  "registered": 17,
+  "triangles": 87053,
+  "scale": 0.08131185768508835,
+  "size_m": [
+    6.45,
+    2.65,
+    1.45
+  ],
+  "seam_leveling": false,
+  "splat_error": "Not enough memory for Gaussian splat: currently 1.8 GB available. Top memory users: chrome 3.2 GB, msedgewebview2 3.2 GB, msedge 2.1 GB, Antigravity IDE 1.8 GB.",
+  "minutes": 14.1
+}

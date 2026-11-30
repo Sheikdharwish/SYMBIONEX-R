@@ -1,0 +1,471 @@
+{
+  "height_band": [
+    0.6,
+    2.21
+  ],
+  "obstacle_count": 22,
+  "obstacles": [
+    {
+      "id": "obs_2",
+      "kind": "tall_obstacle_or_column",
+      "footprint_m2": 4.44,
+      "height_m": 1.82,
+      "center": [
+        0.6,
+        1.368,
+        -17.183
+      ],
+      "bounds_xz": [
+        [
+          -1.0,
+          -18.933
+        ],
+        [
+          2.2,
+          -15.433
+        ]
+      ]
+    },
+    {
+      "id": "obs_16",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 2.15,
+      "height_m": 0.97,
+      "center": [
+        1.3,
+        0.946,
+        -2.483
+      ],
+      "bounds_xz": [
+        [
+          0.7,
+          -5.833
+        ],
+        [
+          1.9,
+          0.867
+        ]
+      ]
+    },
+    {
+      "id": "obs_22",
+      "kind": "tall_obstacle_or_column",
+      "footprint_m2": 1.54,
+      "height_m": 1.99,
+      "center": [
+        4.7,
+        1.453,
+        8.017
+      ],
+      "bounds_xz": [
+        [
+          4.2,
+          6.467
+        ],
+        [
+          5.2,
+          9.567
+        ]
+      ]
+    },
+    {
+      "id": "obs_21",
+      "kind": "wall_or_partition",
+      "footprint_m2": 1.04,
+      "height_m": 1.91,
+      "center": [
+        -2.45,
+        1.415,
+        4.067
+      ],
+      "bounds_xz": [
+        [
+          -3.8,
+          3.667
+        ],
+        [
+          -1.1,
+          4.467
+        ]
+      ]
+    },
+    {
+      "id": "obs_18",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.9,
+      "height_m": 1.86,
+      "center": [
+        2.15,
+        1.388,
+        3.517
+      ],
+      "bounds_xz": [
+        [
+          1.2,
+          2.667
+        ],
+        [
+          3.1,
+          4.367
+        ]
+      ]
+    },
+    {
+      "id": "obs_20",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.53,
+      "height_m": 2.07,
+      "center": [
+        4.35,
+        1.495,
+        3.917
+      ],
+      "bounds_xz": [
+        [
+          3.2,
+          3.467
+        ],
+        [
+          5.5,
+          4.367
+        ]
+      ]
+    },
+    {
+      "id": "obs_6",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.48,
+      "height_m": 0.24,
+      "center": [
+        1.05,
+        0.578,
+        -14.533
+      ],
+      "bounds_xz": [
+        [
+          0.7,
+          -15.333
+        ],
+        [
+          1.4,
+          -13.733
+        ]
+      ]
+    },
+    {
+      "id": "obs_10",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.43,
+      "height_m": 0.24,
+      "center": [
+        0.15,
+        0.581,
+        -13.483
+      ],
+      "bounds_xz": [
+        [
+          -0.3,
+          -14.333
+        ],
+        [
+          0.6,
+          -12.633
+        ]
+      ]
+    },
+    {
+      "id": "obs_1",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.34,
+      "height_m": 1.84,
+      "center": [
+        -4.55,
+        1.379,
+        -19.533
+      ],
+      "bounds_xz": [
+        [
+          -4.8,
+          -20.233
+        ],
+        [
+          -4.3,
+          -18.833
+        ]
+      ]
+    },
+    {
+      "id": "obs_14",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.21,
+      "height_m": 0.18,
+      "center": [
+        -0.35,
+        0.548,
+        -10.833
+      ],
+      "bounds_xz": [
+        [
+          -0.7,
+          -11.133
+        ],
+        [
+          0.0,
+          -10.533
+        ]
+      ]
+    },
+    {
+      "id": "obs_5",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.15,
+      "height_m": 1.9,
+      "center": [
+        -4.35,
+        1.411,
+        -16.233
+      ],
+      "bounds_xz": [
+        [
+          -4.5,
+          -16.833
+        ],
+        [
+          -4.2,
+          -15.633
+        ]
+      ]
+    },
+    {
+      "id": "obs_13",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.15,
+      "height_m": 0.17,
+      "center": [
+        -1.75,
+        0.544,
+        -11.333
+      ],
+      "bounds_xz": [
+        [
+          -2.1,
+          -11.633
+        ],
+        [
+          -1.4,
+          -11.033
+        ]
+      ]
+    },
+    {
+      "id": "obs_7",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.09,
+      "height_m": 0.27,
+      "center": [
+        -1.8,
+        0.597,
+        -14.983
+      ],
+      "bounds_xz": [
+        [
+          -2.0,
+          -15.233
+        ],
+        [
+          -1.6,
+          -14.733
+        ]
+      ]
+    },
+    {
+      "id": "obs_19",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.07,
+      "height_m": 2.21,
+      "center": [
+        6.0,
+        1.564,
+        3.017
+      ],
+      "bounds_xz": [
+        [
+          5.8,
+          2.767
+        ],
+        [
+          6.2,
+          3.267
+        ]
+      ]
+    },
+    {
+      "id": "obs_12",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.06,
+      "height_m": 0.22,
+      "center": [
+        -1.6,
+        0.569,
+        -12.383
+      ],
+      "bounds_xz": [
+        [
+          -1.8,
+          -12.533
+        ],
+        [
+          -1.4,
+          -12.233
+        ]
+      ]
+    },
+    {
+      "id": "obs_4",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.05,
+      "height_m": 0.34,
+      "center": [
+        -0.1,
+        0.632,
+        -17.583
+      ],
+      "bounds_xz": [
+        [
+          -0.2,
+          -17.833
+        ],
+        [
+          0.0,
+          -17.333
+        ]
+      ]
+    },
+    {
+      "id": "obs_8",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.05,
+      "height_m": 0.28,
+      "center": [
+        0.1,
+        0.6,
+        -14.583
+      ],
+      "bounds_xz": [
+        [
+          0.0,
+          -14.833
+        ],
+        [
+          0.2,
+          -14.333
+        ]
+      ]
+    },
+    {
+      "id": "obs_11",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.05,
+      "height_m": 0.17,
+      "center": [
+        -2.45,
+        0.546,
+        -13.483
+      ],
+      "bounds_xz": [
+        [
+          -2.6,
+          -13.633
+        ],
+        [
+          -2.3,
+          -13.333
+        ]
+      ]
+    },
+    {
+      "id": "obs_15",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.05,
+      "height_m": 0.14,
+      "center": [
+        -1.65,
+        0.533,
+        -10.733
+      ],
+      "bounds_xz": [
+        [
+          -1.8,
+          -10.933
+        ],
+        [
+          -1.5,
+          -10.533
+        ]
+      ]
+    },
+    {
+      "id": "obs_3",
+      "kind": "wall_or_partition",
+      "footprint_m2": 0.04,
+      "height_m": 2.19,
+      "center": [
+        -4.6,
+        1.553,
+        -18.483
+      ],
+      "bounds_xz": [
+        [
+          -4.7,
+          -18.633
+        ],
+        [
+          -4.5,
+          -18.333
+        ]
+      ]
+    },
+    {
+      "id": "obs_9",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.04,
+      "height_m": 0.24,
+      "center": [
+        0.6,
+        0.58,
+        -14.333
+      ],
+      "bounds_xz": [
+        [
+          0.5,
+          -14.533
+        ],
+        [
+          0.7,
+          -14.133
+        ]
+      ]
+    },
+    {
+      "id": "obs_17",
+      "kind": "low_furniture_or_object",
+      "footprint_m2": 0.04,
+      "height_m": 0.0,
+      "center": [
+        -1.35,
+        0.46,
+        2.367
+      ],
+      "bounds_xz": [
+        [
+          -1.4,
+          2.167
+        ],
+        [
+          -1.3,
+          2.567
+        ]
+      ]
+    }
+  ]
+}

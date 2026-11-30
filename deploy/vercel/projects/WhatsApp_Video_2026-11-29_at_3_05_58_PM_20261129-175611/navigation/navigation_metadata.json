@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "source_signature": "f10617f39d5399c4e9d4f3df",
+  "source_mesh": "output/model.obj",
+  "has_splat": false,
+  "params": {
+    "agent_radius_m": 0.22,
+    "agent_height_m": 1.65,
+    "max_climb_m": 0.2,
+    "max_slope_deg": 35.0,
+    "cell_size_m": 0.05,
+    "cell_height_m": 0.05,
+    "min_island_area_m2": 0.35,
+    "max_floor_elevation_delta_m": 0.45
+  },
+  "effective_recast_config": {
+    "cs": 0.05,
+    "ch": 0.05,
+    "walkableSlopeAngle": 35.0,
+    "walkableHeight": 33,
+    "walkableClimb": 4,
+    "walkableRadius": 4,
+    "maxEdgeLen": 24,
+    "maxSimplificationError": 1.3,
+    "minRegionArea": 8,
+    "mergeRegionArea": 20,
+    "maxVertsPerPoly": 6,
+    "detailSampleDist": 6,
+    "detailSampleMaxError": 1,
+    "tileSize": 48
+  },
+  "scale_calibration": {
+    "factor": 1.0,
+    "measured_distance_m": null,
+    "raw_distance": null,
+    "point_a": null,
+    "point_b": null,
+    "note": ""
+  },
+  "bounds_metric": {
+    "min": [
+      -6.6133,
+      -1.6171,
+      -52.5612
+    ],
+    "max": [
+      1.8026,
+      4.9742,
+      14.856
+    ]
+  },
+  "floor": {
+    "floor_y": 0.0707,
+    "ceiling_y": 4.4343,
+    "floor_band": [
+      -0.2793,
+      0.4207
+    ],
+    "floor_area_m2": 117.99,
+    "ceiling_area_m2": 78.98,
+    "has_ceiling": true,
+    "confidence": "high",
+    "elevated_candidates": [
+      {
+        "y": 0.434,
+        "area_m2": 0.34
+      },
+      {
+        "y": 0.594,
+        "area_m2": 0.75
+      },
+      {
+        "y": 0.674,
+        "area_m2": 0.87
+      },
+      {
+        "y": 0.834,
+        "area_m2": 0.82
+      },
+      {
+        "y": 0.914,
+        "area_m2": 0.35
+      },
+      {
+        "y": 0.994,
+        "area_m2": 2.12
+      },
+      {
+        "y": 1.074,
+        "area_m2": 0.7
+      },
+      {
+        "y": 1.154,
+        "area_m2": 0.81
+      },
+      {
+        "y": 1.234,
+        "area_m2": 1.72
+      },
+      {
+        "y": 1.314,
+        "area_m2": 0.39
+      },
+      {
+        "y": 1.394,
+        "area_m2": 1.58
+      },
+      {
+        "y": 1.474,
+        "area_m2": 0.67
+      }
+    ],
+    "notes": [
+      "Detected ceiling at y\u22484.43m (79.0 m\u00b2)."
+    ]
+  },
+  "mesh_stats": {
+    "source_triangles": 488896,
+    "computational_triangles": 488725,
+    "computational_vertices": 244598,
+    "removed_roof_triangles": 171,
+    "removed_underfloor_triangles": 0
+  },
+  "navmesh": {
+    "file": "navmesh.bin",
+    "generator": "tiled",
+    "bytes": 38516,
+    "walkable_polys": 170,
+    "walkable_area_m2": 90.086,
+    "walkable_regions_count": 1,
+    "total_components": 5,
+    "generation_ms": 1032.4
+  },
+  "map": {
+    "floor_map_png": "floor_map.png",
+    "occupancy_grid_json": "occupancy_grid.json",
+    "projection": {
+      "origin_x": -3.513267,
+      "origin_z": -31.211164,
+      "resolution_m": 0.07,
+      "width": 89,
+      "height": 673,
+      "world_max_x": 2.716733,
+      "world_max_z": 15.898836
+    },
+    "px_per_cell": 2,
+    "image_size": [
+      178,
+      1346
+    ],
+    "counts": {
+      "unknown": 33962,
+      "walkable_free": 18401,
+      "occupied": 3155,
+      "margin": 4379
+    }
+  },
+  "obstacles_count": 35,
+  "warnings": [],
+  "timings_ms": {
+    "recast_navmesh_ms": 1032.4,
+    "indoor_map_ms": 95.3,
+    "total_pipeline_ms": 2554.8
+  },
+  "cache_hit": false,
+  "exported_web_mesh": "output/model.glb",
+  "glb_verification": {
+    "triangles": 488896,
+    "vertices": 244615,
+    "quantized": true,
+    "max_tex_dim": 2048,
+    "glb_bytes": 18246784,
+    "source_obj_bytes": 61564510,
+    "bounds_min": [
+      -6.613266944885254,
+      -1.6171000003814697,
+      -52.56116485595703
+    ],
+    "bounds_max": [
+      1.8026020526885986,
+      4.974248886108398,
+      14.855958938598633
+    ]
+  }
+}

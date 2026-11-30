@@ -1,0 +1,58 @@
+{
+  "video": "AR_Navigation_TECH_AVERIX.mp4",
+  "options": {
+    "video": "AR_Navigation_TECH_AVERIX.mp4",
+    "quality": "ultra",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false,
+    "resource_mode": "dedicated",
+    "progressive": true,
+    "use_cache": true,
+    "intelligent_keyframes": null
+  },
+  "frames": 179,
+  "registered": 179,
+  "triangles": 8919,
+  "scale": 0.05496530708936695,
+  "size_m": [
+    1.77,
+    1.24,
+    0.49
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "timings_s": {
+    "frames": 9.78,
+    "sfm": 218.86,
+    "mvs": 811.58,
+    "mvs_detail": {
+      "patch_match_s": 742.88,
+      "fusion_s": 27.75,
+      "interface_s": 32.25,
+      "reconstruct_s": 0.41,
+      "clean_s": 0.02,
+      "texture_s": 8.24
+    },
+    "orient": 0.08,
+    "progressive_mesh_s": 1041.05,
+    "splat": 329.01,
+    "total": 1370.4
+  },
+  "progressive_mesh_s": 1041.05,
+  "cache_hits": [],
+  "quality_gate": {
+    "passed": true,
+    "camera_registered": 179,
+    "camera_total": 179,
+    "registration_ratio": 1.0,
+    "sparse_components": 1,
+    "triangles": 8919,
+    "walkable_area_m2": null,
+    "walkable_regions": null,
+    "warnings": [],
+    "reasons": []
+  },
+  "minutes": 22.8
+}

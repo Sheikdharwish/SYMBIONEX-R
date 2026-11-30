@@ -1,0 +1,30 @@
+{
+  "height_band": [
+    0.12,
+    1.73
+  ],
+  "obstacle_count": 1,
+  "obstacles": [
+    {
+      "id": "obs_1",
+      "kind": "wall_or_partition",
+      "footprint_m2": 11.66,
+      "height_m": 1.85,
+      "center": [
+        0.279,
+        0.905,
+        2.039
+      ],
+      "bounds_xz": [
+        [
+          -0.771,
+          -16.911
+        ],
+        [
+          1.329,
+          20.989
+        ]
+      ]
+    }
+  ]
+}

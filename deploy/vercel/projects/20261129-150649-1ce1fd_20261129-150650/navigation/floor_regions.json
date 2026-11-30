@@ -1,0 +1,51 @@
+{
+  "primary_floor": {
+    "floor_y": 0.2107,
+    "ceiling_y": null,
+    "floor_band": [
+      -0.1393,
+      0.5607
+    ],
+    "floor_area_m2": 6.86,
+    "ceiling_area_m2": 0.0,
+    "has_ceiling": false,
+    "confidence": "high",
+    "elevated_candidates": [
+      {
+        "y": 1.211,
+        "area_m2": 0.27
+      },
+      {
+        "y": 1.451,
+        "area_m2": 0.31
+      },
+      {
+        "y": 1.611,
+        "area_m2": 0.61
+      }
+    ],
+    "notes": []
+  },
+  "regions": [
+    {
+      "id": 1,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 10,
+      "area_m2": 3.843,
+      "median_y": 0.2469,
+      "min_y": 0.1469,
+      "max_y": 0.5969,
+      "bounds_min": [
+        -0.749,
+        0.1469,
+        -4.2359
+      ],
+      "bounds_max": [
+        0.401,
+        0.5969,
+        0.9141
+      ]
+    }
+  ]
+}

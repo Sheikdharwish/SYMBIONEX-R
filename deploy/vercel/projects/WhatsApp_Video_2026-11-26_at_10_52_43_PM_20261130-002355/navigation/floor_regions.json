@@ -1,0 +1,41 @@
+{
+  "primary_floor": {
+    "floor_y": -0.0198,
+    "ceiling_y": 2.6711,
+    "floor_band": [
+      -0.3698,
+      0.3302
+    ],
+    "floor_area_m2": 38.19,
+    "ceiling_area_m2": 36.73,
+    "has_ceiling": true,
+    "confidence": "high",
+    "elevated_candidates": [],
+    "notes": [
+      "Camera trajectory prior floor_y≈0.00m (n=114 views).",
+      "Detected ceiling at y≈2.67m (36.7 m²)."
+    ]
+  },
+  "regions": [
+    {
+      "id": 1,
+      "walkable": true,
+      "reason": "valid_floor",
+      "poly_count": 52,
+      "area_m2": 22.625,
+      "median_y": 0.0281,
+      "min_y": -0.0719,
+      "max_y": 0.1281,
+      "bounds_min": [
+        -0.3858,
+        -0.0719,
+        -16.5284
+      ],
+      "bounds_max": [
+        0.7142,
+        0.1281,
+        18.7216
+      ]
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "product": "SYMBIONEX-R",
   "team": "TECH AVERIX",
-  "generated_at": "2026-11-30T18:49:06+00:00",
+  "generated_at": "2026-11-30T19:33:11+00:00",
   "web_optimized": true,
-  "scene_count": 1,
+  "scene_count": 12,
   "scenes": [
     {
       "scene_id": "college_cit_20261130-182125",
-      "display_name": "CIT Campus \u2014 Reconstructed Corridor & Hall",
+      "display_name": "CIT Campus \u2014 Main Corridor & Register Office",
       "quality": "Normal",
       "triangles": 836399,
       "registered": 300,
@@ -36,6 +36,7 @@
       "mesh_format": "GLB",
       "model_file": "model.glb",
       "has_splat": false,
+      "splat_file": null,
       "has_navigation": true,
       "has_ar_markers": false,
       "formats": [
@@ -45,14 +46,17 @@
       "studio_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
       "model_viewer_url": "/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1",
       "splat_viewer_url": null,
+      "geometry_viewer_url": null,
       "ar_url": "/viewer/ar.html?scene=college_cit_20261130-182125&static=1",
       "floor_map_url": "/projects/college_cit_20261130-182125/navigation/floor_map.png",
-      "total_bytes": 51856550,
-      "total_mb": 49.45,
+      "total_bytes": 30943852,
+      "total_mb": 29.51,
       "glb_optimization": {
         "triangles": 836399,
         "vertices": 418494,
-        "glb_bytes": 51743184,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 30830436,
         "source_obj_bytes": 106713824,
         "bounds_min": [
           -29.514963150024414,
@@ -65,23 +69,767 @@
           22.165424346923828
         ]
       }
+    },
+    {
+      "scene_id": "test_1_20261130-174247",
+      "display_name": "CIT Block Corridor \u2014 Room 418 & Lift (Hybrid Mesh + Splat)",
+      "quality": "Ultra",
+      "triangles": 478480,
+      "registered": 162,
+      "frames": 167,
+      "size_m": [
+        21.94,
+        7.76,
+        1.98
+      ],
+      "walkable_area_m2": 10.479,
+      "walkable_regions": 3,
+      "poi_count": 4,
+      "pois": [
+        {
+          "id": "poi_156a3f02",
+          "name": "venting machine",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_40de1b80",
+          "name": "Room 418",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_ae4f0509",
+          "name": "kit",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_26e1caee",
+          "name": "Lift",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/test_1_20261130-174247/output/splat.spz&scene=test_1_20261130-174247&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/test_1_20261130-174247/output/model.glb&scene=test_1_20261130-174247&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/test_1_20261130-174247/output/splat.spz&scene=test_1_20261130-174247&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=test_1_20261130-174247&static=1",
+      "floor_map_url": "/projects/test_1_20261130-174247/navigation/floor_map.png",
+      "total_bytes": 25327782,
+      "total_mb": 24.15,
+      "glb_optimization": {
+        "triangles": 478480,
+        "vertices": 239420,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 17716260,
+        "source_obj_bytes": 60172658,
+        "bounds_min": [
+          -13.617167472839355,
+          -1.4164999723434448,
+          -1.8958849906921387
+        ],
+        "bounds_max": [
+          13.180521965026855,
+          2.7853169441223145,
+          8.459310531616211
+        ]
+      }
+    },
+    {
+      "scene_id": "AR_Navigation_TECH_AVERIX_20261130-165644",
+      "display_name": "TECH AVERIX AR Capture Showcase (3D Gaussian Splat)",
+      "quality": "Ultra",
+      "triangles": 8919,
+      "registered": 179,
+      "frames": 179,
+      "size_m": [
+        1.77,
+        1.24,
+        0.49
+      ],
+      "walkable_area_m2": null,
+      "walkable_regions": null,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": false,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/AR_Navigation_TECH_AVERIX_20261130-165644/output/splat.spz&scene=AR_Navigation_TECH_AVERIX_20261130-165644&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/AR_Navigation_TECH_AVERIX_20261130-165644/output/model.glb&scene=AR_Navigation_TECH_AVERIX_20261130-165644&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/AR_Navigation_TECH_AVERIX_20261130-165644/output/splat.spz&scene=AR_Navigation_TECH_AVERIX_20261130-165644&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": null,
+      "floor_map_url": null,
+      "total_bytes": 8856530,
+      "total_mb": 8.45,
+      "glb_optimization": {
+        "triangles": 8919,
+        "vertices": 4464,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 369320,
+        "source_obj_bytes": 1030068,
+        "bounds_min": [
+          -0.12627799808979034,
+          1.1470400094985962,
+          -0.25328201055526733
+        ],
+        "bounds_max": [
+          1.1306079626083374,
+          1.693261981010437,
+          1.5698339939117432
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116",
+      "display_name": "Indoor Hall & Passage \u2014 Ultra-Fast Splat + Mesh",
+      "quality": "Ultra",
+      "triangles": 157590,
+      "registered": 74,
+      "frames": 132,
+      "size_m": [
+        43.69,
+        8.07,
+        3.85
+      ],
+      "walkable_area_m2": 96.514,
+      "walkable_regions": 3,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/navigation/floor_map.png",
+      "total_bytes": 10719106,
+      "total_mb": 10.22,
+      "glb_optimization": {
+        "triangles": 157590,
+        "vertices": 78883,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 6004804,
+        "source_obj_bytes": 19303738,
+        "bounds_min": [
+          -5.29683780670166,
+          -5.62947416305542,
+          -22.425060272216797
+        ],
+        "bounds_max": [
+          6.19149112701416,
+          5.169128894805908,
+          28.129547119140625
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333",
+      "display_name": "Indoor Walkway & Kit Zone (POIs + AR Markers)",
+      "quality": "Fast",
+      "triangles": 133538,
+      "registered": 43,
+      "frames": 47,
+      "size_m": [
+        31.98,
+        2.86,
+        1.09
+      ],
+      "walkable_area_m2": 17.015,
+      "walkable_regions": 1,
+      "poi_count": 2,
+      "pois": [
+        {
+          "id": "poi_e05b1ed8",
+          "name": "kit",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_f8bb762b",
+          "name": "kit3",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": true,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/navigation/floor_map.png",
+      "total_bytes": 5600841,
+      "total_mb": 5.34,
+      "glb_optimization": {
+        "triangles": 133538,
+        "vertices": 66771,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 5157980,
+        "source_obj_bytes": 16350561,
+        "bounds_min": [
+          -0.878275990486145,
+          -0.3119710087776184,
+          -14.431940078735352
+        ],
+        "bounds_max": [
+          0.4514029920101166,
+          2.838589906692505,
+          21.29109001159668
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529",
+      "display_name": "Indoor Walkway Scan \u2014 Balanced Mesh + POIs",
+      "quality": "Normal",
+      "triangles": 212122,
+      "registered": 74,
+      "frames": 80,
+      "size_m": [
+        28.35,
+        2.59,
+        0.92
+      ],
+      "walkable_area_m2": 6.382,
+      "walkable_regions": 2,
+      "poi_count": 2,
+      "pois": [
+        {
+          "id": "poi_1c5fe155",
+          "name": "ii",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_4a886a02",
+          "name": "sheik",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "splat_file": null,
+      "has_navigation": true,
+      "has_ar_markers": true,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529&static=1",
+      "splat_viewer_url": null,
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529/navigation/floor_map.png",
+      "total_bytes": 7909548,
+      "total_mb": 7.54,
+      "glb_optimization": {
+        "triangles": 212122,
+        "vertices": 106063,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 7879192,
+        "source_obj_bytes": 26059706,
+        "bounds_min": [
+          -0.7134199738502502,
+          -0.6026239991188049,
+          -23.257461547851562
+        ],
+        "bounds_max": [
+          0.43453699350357056,
+          2.884150981903076,
+          5.498293876647949
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829",
+      "display_name": "Large Hall & Corridor \u2014 Max Quality Mesh + Splat",
+      "quality": "High",
+      "triangles": 481180,
+      "registered": 133,
+      "frames": 239,
+      "size_m": [
+        43.99,
+        8.49,
+        7.95
+      ],
+      "walkable_area_m2": 114.476,
+      "walkable_regions": 1,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/navigation/floor_map.png",
+      "total_bytes": 20923564,
+      "total_mb": 19.95,
+      "glb_optimization": {
+        "triangles": 481180,
+        "vertices": 240726,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 17830620,
+        "source_obj_bytes": 60568979,
+        "bounds_min": [
+          -5.280632972717285,
+          -6.495269775390625,
+          -53.911163330078125
+        ],
+        "bounds_max": [
+          5.432285785675049,
+          5.487131118774414,
+          11.732884407043457
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403",
+      "display_name": "Indoor Hall Reconstruction \u2014 Balanced Mesh",
+      "quality": "Normal",
+      "triangles": 270608,
+      "registered": 67,
+      "frames": 120,
+      "size_m": [
+        34.7,
+        6.04,
+        4.09
+      ],
+      "walkable_area_m2": 62.38,
+      "walkable_regions": 3,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "splat_file": null,
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403&static=1",
+      "splat_viewer_url": null,
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403/navigation/floor_map.png",
+      "total_bytes": 10167479,
+      "total_mb": 9.7,
+      "glb_optimization": {
+        "triangles": 270608,
+        "vertices": 135381,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 10090128,
+        "source_obj_bytes": 33468787,
+        "bounds_min": [
+          -3.6317760944366455,
+          -6.94899320602417,
+          -44.43833923339844
+        ],
+        "bounds_max": [
+          4.494851112365723,
+          4.2794508934021,
+          9.200660705566406
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611",
+      "display_name": "Long Indoor Wing \u2014 Fast Mesh + NavMesh (90.1 m\u00b2)",
+      "quality": "Fast",
+      "triangles": 488896,
+      "registered": 60,
+      "frames": 83,
+      "size_m": [
+        42.58,
+        4.36,
+        3.4
+      ],
+      "walkable_area_m2": 90.086,
+      "walkable_regions": 1,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "splat_file": null,
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611&static=1",
+      "splat_viewer_url": null,
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611/navigation/floor_map.png",
+      "total_bytes": 18339885,
+      "total_mb": 17.49,
+      "glb_optimization": {
+        "triangles": 488896,
+        "vertices": 244615,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 18246784,
+        "source_obj_bytes": 61564510,
+        "bounds_min": [
+          -6.613266944885254,
+          -1.6171000003814697,
+          -52.56116485595703
+        ],
+        "bounds_max": [
+          1.8026020526885986,
+          4.974248886108398,
+          14.855958938598633
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355",
+      "display_name": "Corridor Multi-Material Scan \u2014 High Detail Mesh + Splat",
+      "quality": "High",
+      "triangles": 595817,
+      "registered": 114,
+      "frames": 125,
+      "size_m": [
+        37.03,
+        2.79,
+        1.5
+      ],
+      "walkable_area_m2": 22.625,
+      "walkable_regions": 1,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/navigation/floor_map.png",
+      "total_bytes": 23542340,
+      "total_mb": 22.45,
+      "glb_optimization": {
+        "triangles": 595817,
+        "vertices": 297903,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 22483348,
+        "source_obj_bytes": 75546382,
+        "bounds_min": [
+          -0.7858160138130188,
+          -0.17186200618743896,
+          -16.97838592529297
+        ],
+        "bounds_max": [
+          1.3086730241775513,
+          2.8265469074249268,
+          20.944580078125
+        ]
+      }
+    },
+    {
+      "scene_id": "WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810",
+      "display_name": "Corridor Hybrid Scan \u2014 Mesh + Splat",
+      "quality": "Normal",
+      "triangles": 172822,
+      "registered": 72,
+      "frames": 80,
+      "size_m": [
+        28.17,
+        2.66,
+        0.88
+      ],
+      "walkable_area_m2": 3.953,
+      "walkable_regions": 3,
+      "poi_count": 0,
+      "pois": [],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": true,
+      "splat_file": "splat.spz",
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "SPZ 3DGS",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810&static=1",
+      "splat_viewer_url": "/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810&static=1",
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810&static=1",
+      "floor_map_url": "/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/navigation/floor_map.png",
+      "total_bytes": 8417905,
+      "total_mb": 8.03,
+      "glb_optimization": {
+        "triangles": 172822,
+        "vertices": 86413,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 6548748,
+        "source_obj_bytes": 21166619,
+        "bounds_min": [
+          -0.5202590227127075,
+          -0.2931259870529175,
+          -23.702829360961914
+        ],
+        "bounds_max": [
+          0.542169988155365,
+          2.8361599445343018,
+          4.902163982391357
+        ]
+      }
+    },
+    {
+      "scene_id": "20261129-150649-1ce1fd_20261129-150650",
+      "display_name": "Multi-View Photo Batch Reconstruction (Path 1 & 2)",
+      "quality": "Normal",
+      "triangles": 87053,
+      "registered": 17,
+      "frames": 17,
+      "size_m": [
+        6.45,
+        2.65,
+        1.45
+      ],
+      "walkable_area_m2": 3.843,
+      "walkable_regions": 1,
+      "poi_count": 2,
+      "pois": [
+        {
+          "id": "poi_689ec125",
+          "name": "Path 2",
+          "category": "Custom"
+        },
+        {
+          "id": "poi_517400f7",
+          "name": "Path 1",
+          "category": "Custom"
+        }
+      ],
+      "has_mesh": true,
+      "mesh_format": "GLB",
+      "model_file": "model.glb",
+      "has_splat": false,
+      "splat_file": null,
+      "has_navigation": true,
+      "has_ar_markers": false,
+      "formats": [
+        "GLB",
+        "NavMesh"
+      ],
+      "studio_viewer_url": "/viewer/index.html?model=/projects/20261129-150649-1ce1fd_20261129-150650/output/model.glb&scene=20261129-150649-1ce1fd_20261129-150650&static=1",
+      "model_viewer_url": "/viewer/index.html?model=/projects/20261129-150649-1ce1fd_20261129-150650/output/model.glb&scene=20261129-150649-1ce1fd_20261129-150650&static=1",
+      "splat_viewer_url": null,
+      "geometry_viewer_url": null,
+      "ar_url": "/viewer/ar.html?scene=20261129-150649-1ce1fd_20261129-150650&static=1",
+      "floor_map_url": "/projects/20261129-150649-1ce1fd_20261129-150650/navigation/floor_map.png",
+      "total_bytes": 3410354,
+      "total_mb": 3.25,
+      "glb_optimization": {
+        "triangles": 87053,
+        "vertices": 43550,
+        "quantized": true,
+        "max_tex_dim": 2048,
+        "glb_bytes": 3391156,
+        "source_obj_bytes": 10571692,
+        "bounds_min": [
+          -1.299025058746338,
+          0.04691699892282486,
+          -4.885931015014648
+        ],
+        "bounds_max": [
+          2.3873538970947266,
+          1.7425390481948853,
+          1.8910880088806152
+        ]
+      }
     }
   ],
-  "file_count": 187,
-  "total_bytes": 62907482,
-  "total_size_mb": 59.99,
+  "file_count": 319,
+  "total_bytes": 185263550,
+  "total_size_mb": 176.68,
   "largest_assets": [
     {
       "path": "projects/college_cit_20261130-182125/output/model.glb",
       "type": "glb",
-      "bytes": 51743184,
-      "mb": 49.346
+      "bytes": 30830436,
+      "mb": 29.402
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/model.glb",
+      "type": "glb",
+      "bytes": 22483348,
+      "mb": 21.442
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611/output/model.glb",
+      "type": "glb",
+      "bytes": 18246784,
+      "mb": 17.401
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/model.glb",
+      "type": "glb",
+      "bytes": 17830620,
+      "mb": 17.005
+    },
+    {
+      "path": "projects/test_1_20261130-174247/output/model.glb",
+      "type": "glb",
+      "bytes": 17716260,
+      "mb": 16.896
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403/output/model.glb",
+      "type": "glb",
+      "bytes": 10090128,
+      "mb": 9.623
+    },
+    {
+      "path": "projects/AR_Navigation_TECH_AVERIX_20261130-165644/output/splat.spz",
+      "type": "spz",
+      "bytes": 8472483,
+      "mb": 8.08
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529/output/model.glb",
+      "type": "glb",
+      "bytes": 7879192,
+      "mb": 7.514
+    },
+    {
+      "path": "projects/test_1_20261130-174247/output/splat.spz",
+      "type": "spz",
+      "bytes": 7562083,
+      "mb": 7.212
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/model.glb",
+      "type": "glb",
+      "bytes": 6548748,
+      "mb": 6.245
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/model.glb",
+      "type": "glb",
+      "bytes": 6004804,
+      "mb": 5.727
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/output/model.glb",
+      "type": "glb",
+      "bytes": 5157980,
+      "mb": 4.919
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/splat.spz",
+      "type": "spz",
+      "bytes": 4649342,
+      "mb": 4.434
+    },
+    {
+      "path": "projects/20261129-150649-1ce1fd_20261129-150650/output/model.glb",
+      "type": "glb",
+      "bytes": 3391156,
+      "mb": 3.234
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/splat.spz",
+      "type": "spz",
+      "bytes": 2952950,
+      "mb": 2.816
     },
     {
       "path": "viewer/vendor/spark/spark.module.js",
       "type": "js",
       "bytes": 2881309,
       "mb": 2.748
+    },
+    {
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/splat.spz",
+      "type": "spz",
+      "bytes": 1833014,
+      "mb": 1.748
     },
     {
       "path": "viewer/vendor/three/three.core.js",
@@ -96,76 +844,16 @@
       "mb": 1.214
     },
     {
-      "path": "viewer/vendor/recast/recast-navigation.wasm-compat.js",
-      "type": "js",
-      "bytes": 1013548,
-      "mb": 0.967
-    },
-    {
-      "path": "viewer/vendor/three/three.module.js",
-      "type": "js",
-      "bytes": 603113,
-      "mb": 0.575
-    },
-    {
-      "path": "viewer/vendor/recast/recast-navigation.wasm.js",
-      "type": "js",
-      "bytes": 560115,
-      "mb": 0.534
-    },
-    {
-      "path": "viewer/vendor/recast/recast-navigation.wasm.wasm",
-      "type": "wasm",
-      "bytes": 340097,
-      "mb": 0.324
-    },
-    {
-      "path": "branding/logo.png",
-      "type": "png",
-      "bytes": 151379,
-      "mb": 0.144
-    },
-    {
-      "path": "viewer/vendor/three/addons/loaders/GLTFLoader.js",
-      "type": "js",
-      "bytes": 114739,
-      "mb": 0.109
-    },
-    {
-      "path": "viewer/vendor/spark/assets/worker-D5xrpgfn.js.map",
-      "type": "map",
-      "bytes": 106806,
-      "mb": 0.102
-    },
-    {
-      "path": "viewer/vendor/spark/assets/worker-D4QoimE1.js.map",
-      "type": "map",
-      "bytes": 106696,
-      "mb": 0.102
-    },
-    {
-      "path": "viewer/vendor/three/addons/loaders/FBXLoader.js",
-      "type": "js",
-      "bytes": 104876,
-      "mb": 0.1
-    },
-    {
-      "path": "viewer/vendor/recast/core.mjs",
-      "type": "mjs",
-      "bytes": 102681,
-      "mb": 0.098
-    },
-    {
-      "path": "viewer/vendor/three/addons/controls/ArcballControls.js",
-      "type": "js",
-      "bytes": 86910,
-      "mb": 0.083
+      "path": "projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/splat.spz",
+      "type": "spz",
+      "bytes": 1015837,
+      "mb": 0.969
     }
   ],
   "limits_check": {
-    "max_single_file_bytes": 51743184,
+    "max_single_file_bytes": 30830436,
     "under_github_50mib_warning": true,
     "under_github_100mib_hard": true,
-    "under_vercel_hobby_cli_100mb": true
+    "under_vercel_hobby_cli_100mb": false
   }
 }

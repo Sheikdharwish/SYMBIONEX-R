@@ -639,9 +639,10 @@ async function loadSplat(dir, file) {
   fit();
   window.__viewerReady = true;
 
-  // Quietly load aligned structural model.obj (or model.glb in static mode) in background for raycasting & Hybrid toggling
+  // Quietly load aligned structural mesh in background for exact mesh raycasting & Hybrid toggling
   (async () => {
-    for (const candidate of ["model.obj", "model.glb"]) {
+    const candidates = qs.get("static") === "1" ? ["model.glb", "model.obj"] : ["model.obj", "model.glb"];
+    for (const candidate of candidates) {
       try {
         const r = await fetch(dir + candidate, { method: "HEAD" });
         if (!r.ok) continue;

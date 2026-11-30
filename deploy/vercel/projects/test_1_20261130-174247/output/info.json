@@ -1,0 +1,61 @@
+{
+  "video": "test_1.mp4",
+  "options": {
+    "video": "test_1.mp4",
+    "quality": "ultra",
+    "camera_height_m": 1.5,
+    "mesh": true,
+    "splat": true,
+    "keep_work": false,
+    "resource_mode": "dedicated",
+    "progressive": true,
+    "use_cache": true,
+    "intelligent_keyframes": null
+  },
+  "frames": 167,
+  "registered": 162,
+  "triangles": 478480,
+  "scale": 1.9390750610419898,
+  "size_m": [
+    21.94,
+    7.76,
+    1.98
+  ],
+  "seam_leveling": false,
+  "splat_error": null,
+  "timings_s": {
+    "frames": 9.19,
+    "sfm": 74.87,
+    "mvs": 799.19,
+    "mvs_detail": {
+      "patch_match_s": 670.92,
+      "fusion_s": 23.39,
+      "interface_s": 32.91,
+      "reconstruct_s": 16.65,
+      "clean_s": 0.21,
+      "texture_s": 55.09
+    },
+    "orient": 3.35,
+    "progressive_mesh_s": 887.31,
+    "nav_s": 3.28,
+    "splat": 1188.11,
+    "total": 2078.7
+  },
+  "progressive_mesh_s": 887.31,
+  "cache_hits": [],
+  "quality_gate": {
+    "passed": true,
+    "camera_registered": 162,
+    "camera_total": 167,
+    "registration_ratio": 0.97,
+    "sparse_components": 1,
+    "triangles": 478480,
+    "walkable_area_m2": 10.479,
+    "walkable_regions": 3,
+    "warnings": [
+      "Walkable NavMesh contains 3 disconnected floor regions."
+    ],
+    "reasons": []
+  },
+  "minutes": 34.6
+}

@@ -291,6 +291,6 @@ python -m unittest discover -s tests -v
 
 ## 18. Open-Source Acknowledgments & Licensing
 
-SYMBIONEX-R is developed and extended by **TECH AVERIX**, building upon [`yahyio/video-3d-map`](https://github.com/yahyio/video-3d-map) (MIT) and open-source reconstruction, visualization, and navigation software including **COLMAP** (BSD), **OpenMVS** (AGPL-3.0), **Brush** (Apache-2.0), **FFmpeg** (GPL), **Three.js** (MIT), **Spark** (MIT), **recast-navigation-js** / **Recast & Detour** (MIT / Zlib), **Fuse.js** (Apache-2.0), and **qrcode-generator** (MIT). Original third-party software remains subject to its respective copyright and licensing terms.
+SYMBIONEX-R is developed and extended by **TECH AVERIX**, building upon **COLMAP** (BSD), **OpenMVS** (AGPL-3.0), **Brush** (Apache-2.0), **FFmpeg** (GPL), **Three.js** (MIT), **Spark** (MIT), **recast-navigation-js** / **Recast & Detour** (MIT / Zlib), **Fuse.js** (Apache-2.0), and **qrcode-generator** (MIT). Original third-party software remains subject to its respective copyright and licensing terms.
 
 See [`LICENSE`](LICENSE), [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md), [`NOTICE.md`](NOTICE.md), and [`AUTHORS.md`](AUTHORS.md).

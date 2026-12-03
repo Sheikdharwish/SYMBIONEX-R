@@ -69,40 +69,47 @@ $$\text{Capture (Video / Wi-Fi Photos)} \longrightarrow \text{Reconstruct (COLMA
 
 ## Application Screenshots
 
-All screenshots below were captured directly from the live deployed application ([https://symbionex-r.vercel.app](https://symbionex-r.vercel.app)) at `1920 × 1080` desktop resolution without visual mockups or UI edits. Click any screenshot to open its full-resolution PNG under `docs/assets/screenshots/`.
+All screenshots below show authentic captures of the **SYMBIONEX-R** local GPU workstation, deployed browser 3D Studio ([https://symbionex-r.vercel.app](https://symbionex-r.vercel.app)), 3D Gaussian Splat / Mesh pathfinding, and real-world Mobile AR indoor navigation inside Chennai Institute of Technology. Click any image to open its original full-resolution screenshot under `docs/assets/screenshots/`.
 
-### 1. Public Cloud Studio Dashboard (`1920 × 1080`)
+### 1. 3D Rendering, Reconstruction Studio & Spatial Pathfinding
 
-[![SYMBIONEX-R Public Cloud Studio Dashboard](docs/assets/screenshots/01-homepage-dashboard.png)](docs/assets/screenshots/01-homepage-dashboard.png)
+[![3D Gaussian Splat Pathfinding & Turn-by-Turn Guidance](docs/assets/screenshots/05-3d-splat-turn-by-turn-nav.png)](docs/assets/screenshots/05-3d-splat-turn-by-turn-nav.png)
 
-*Live embedded 3D Gaussian Splat corridor preview (`test_1_20261130-174247`, `349,589 splats`), Active Scene Inspector, synchronized Live Floor Map minimap, floating 3D POI tags, and Spatial Library quick-launch cards.*
+*3D Gaussian Splat corridor (`test_1_20261130-174247`, `349,589 splats`) in **Explore** mode showing searchable POIs (`venting machine`, `Room 418`, `kit`, `Lift`), calculated walkable route ribbon with directional rings (`1.9 m · 4 waypoints`), Live Floor Map minimap, and turn-by-turn guidance.*
+
+| Full-Screen 3D Gaussian Splat Corridor (`349,589 splats`) | Textured Mesh Indoor Navigation (`212,122 tris`) |
+| :---: | :---: |
+| [![Full-Screen 3D Gaussian Splat Corridor](docs/assets/screenshots/04-3d-gaussian-splat-corridor.png)](docs/assets/screenshots/04-3d-gaussian-splat-corridor.png) | [![Textured Mesh Turn-by-Turn Corridor Navigation](docs/assets/screenshots/07-3d-mesh-indoor-navigation.png)](docs/assets/screenshots/07-3d-mesh-indoor-navigation.png) |
+| Photorealistic corridor rendering from `splat.spz` displaying window grilles, stainless water cooler, corridor depth, and 4 floating POI labels. | Walkable Detour path (`Head forward 4.5 m · ETA 4s`) rendered directly inside the textured hallway mesh with synchronized POI search and floor minimap. |
+
+| Complete Reconstructed Corridor Mesh Overview | Deployed Vercel Cloud Studio Showcase (`symbionex-r.vercel.app`) |
+| :---: | :---: |
+| [![Complete 3D Textured Mesh Orbit Overview](docs/assets/screenshots/06-3d-textured-mesh-overview.png)](docs/assets/screenshots/06-3d-textured-mesh-overview.png) | [![Deployed Vercel Cloud Studio Overview](docs/assets/screenshots/03-cloud-studio-showcase.png)](docs/assets/screenshots/03-cloud-studio-showcase.png) |
+| Full-span exterior Orbit view (`212,122 tris`) framing the entire reconstructed corridor mesh with POI tags (`ii`, `sheik`) and Live Floor Map. | Live public showcase on `https://symbionex-r.vercel.app` featuring the Public Spatial Runtime panel, embedded corridor splat, and 12-scene Spatial Library. |
+
+| Local Workstation Studio & Host Scan Preview (`293,003 tris`) | Local GPU Presets, Saved Models & Progressive Pipeline |
+| :---: | :---: |
+| [![Local Workstation 3D Reconstruction Studio](docs/assets/screenshots/01-local-studio-workstation-ui.png)](docs/assets/screenshots/01-local-studio-workstation-ui.png) | [![Local Workstation Presets and Saved Models](docs/assets/screenshots/02-local-studio-saved-models.png)](docs/assets/screenshots/02-local-studio-saved-models.png) |
+| `web_app.py` Local Studio showing engines ready (`COLMAP · OpenMVS · Brush`), `test_2_hostel.mp4` loaded, `293,003 tris` preview, and Live Floor Map. | Preset controls (`Ultra-Fast`, `Balanced`, `Max Quality`, `Fast Preview`), `Dedicated Mode`, `Open Mesh before Splat finishes`, and Saved & Example Models list. |
+
+| 3D Splat Twin vs. Real-World Indoor AR (`Venting Machine`) | Hybrid 3D Hall vs. Live AR Wayfinding (`Hall Entrance`) |
+| :---: | :---: |
+| [![3D Splat and Indoor AR Vending Machine Alignment](docs/assets/screenshots/08-hybrid-splat-and-indoor-ar.png)](docs/assets/screenshots/08-hybrid-splat-and-indoor-ar.png) | [![Hybrid Hall Rendering and Indoor AR Corridor Path](docs/assets/screenshots/09-hybrid-hall-and-indoor-ar.png)](docs/assets/screenshots/09-hybrid-hall-and-indoor-ar.png) |
+| Direct spatial alignment between the `349,589`-splat corridor model and real-world smartphone AR guidance toward the vending kiosk. | Direct alignment between the Hybrid 3D hall (`204,168 splats`) and smartphone AR chevrons leading through the main hall entrance. |
 
 ---
 
-### 2. Core Studio Views, Indoor Navigation & Mobile AR
+### 2. Real-World Mobile AR Indoor Navigation
 
-| Digital Twin Textured Mesh Studio | Recast/Detour NavMesh & Pathfinding Diagnostics |
-| :---: | :---: |
-| [![3D Digital Twin Studio Textured Mesh Viewer](docs/assets/screenshots/03-digital-twin-studio.png)](docs/assets/screenshots/03-digital-twin-studio.png) | [![Walkable Recast/Detour NavMesh and Pathfinding](docs/assets/screenshots/04-indoor-navigation.png)](docs/assets/screenshots/04-indoor-navigation.png) |
-| Full-screen Three.js viewer exploring `college_cit_20261130-182125` (`836,399 tris`), searchable Fuse.js POI panel, and synchronized floor minimap. | Walkable NavMesh overlay (cyan polygons), computed gold route through doorway geometry, agent settings, metric scale calibration, and `165 fps` telemetry. |
+| Campus Entrance Route & Floor Minimap | Hallway Waypoints & Corridor Tracking | Saved Routes Menu (`7 Saved` POIs) | Arrival Pin: Principal Office |
+| :---: | :---: | :---: | :---: |
+| [![AR Campus Entrance Navigation](docs/assets/screenshots/10-ar-campus-entrance-route.png)](docs/assets/screenshots/10-ar-campus-entrance-route.png) | [![AR Corridor Multi-Waypoint Guidance](docs/assets/screenshots/11-ar-corridor-waypoints.png)](docs/assets/screenshots/11-ar-corridor-waypoints.png) | [![AR Saved Routes Selection Overlay](docs/assets/screenshots/12-ar-saved-routes-drawer.png)](docs/assets/screenshots/12-ar-saved-routes-drawer.png) | [![AR Principal Office 3D Marker](docs/assets/screenshots/13-ar-principal-office-pin.png)](docs/assets/screenshots/13-ar-principal-office-pin.png) |
+| Real-time smartphone AR path from campus steps (`ENTRANCE` minimap cursor) with yellow chevrons & red sphere waypoints. | Long-corridor AR guidance synchronized with the top-left live blueprint floor map (`GROUND 1`, `DRONE LAB`, `CORRIDOR`). | Interactive route list (`IA LAB 58.0m`, `DRONE LAB 23.8m`, `KAVERI AUDITORIUM`, `PRINCIPAL OFFICE`) over live camera feed. | Spatial 3D destination marker and heading prompt arriving at `PRINCIPAL OFFICE`. |
 
-| 3D Gaussian Splatting View (`@sparkjsdev/spark`) | Interactive 2D Indoor Floor Map Mode |
-| :---: | :---: |
-| [![Photorealistic 3D Gaussian Splatting Corridor](docs/assets/screenshots/05-gaussian-splat-view.png)](docs/assets/screenshots/05-gaussian-splat-view.png) | [![Interactive 2D Indoor Navigation Floor Map](docs/assets/screenshots/06-indoor-floor-map.png)](docs/assets/screenshots/06-indoor-floor-map.png) |
-| Photorealistic corridor rendering from `splat.spz` (`349,589 splats`) with floating POI pins (`Room 418`, `kit`, `venting machine`, `Lift`) and Live Floor Map tracking. | Auto-extracted floor boundary, wall/obstacle silhouettes, POI pins, click-anywhere route calculation, and metric scale bar (`2 m`). |
-
-| Mobile AR Companion (`viewer/ar.html`) | Filterable 12-Scene Spatial Library |
-| :---: | :---: |
-| [![Mobile AR Companion Interface](docs/assets/screenshots/07-mobile-ar-companion.png)](docs/assets/screenshots/07-mobile-ar-companion.png) | [![Filtered Spatial Library Catalog](docs/assets/screenshots/08-spatial-library-catalog.png)](docs/assets/screenshots/08-spatial-library-catalog.png) |
-| Marker-frame venue localization, destination POI search, walkable AR route calculation (`Head forward 10.8 m · ETA ~9s`), and floor-aligned path overlay. | Live filtering across `All Scenes`, `Has 3D Splat` (`7 / 12`), `Has POIs`, and `NavMesh Ready` with geometry, camera, and NavMesh telemetry badges. |
-
----
-
-### 3. Full-Page Public Showcase Layout (`1920 × 1514`)
-
-[![Full-Page Public Cloud Showcase Layout](docs/assets/screenshots/02-dashboard-fullpage.png)](docs/assets/screenshots/02-dashboard-fullpage.png)
-
-*End-to-end overview spanning runtime status pills, Active Scene Inspector, local CLI reproduction snippet, 3D preview viewport, and multi-scene Spatial Library.*
+| Destination Marker: Kaveri Auditorium | Destination Marker: Elevator (`Lift`) | Destination Marker: Vendolite Kiosk |
+| :---: | :---: | :---: |
+| [![AR Kaveri Auditorium Wayfinding](docs/assets/screenshots/14-ar-kaveri-auditorium-pin.png)](docs/assets/screenshots/14-ar-kaveri-auditorium-pin.png) | [![AR Lift Destination Guidance](docs/assets/screenshots/15-ar-lift-destination-pin.png)](docs/assets/screenshots/15-ar-lift-destination-pin.png) | [![AR Vendolite Machine Guidance](docs/assets/screenshots/16-ar-vendolite-machine-pin.png)](docs/assets/screenshots/16-ar-vendolite-machine-pin.png) |
+| Directional floor chevrons and red location marker guiding inside the lobby toward `KAVERI AUDITORIUM`. | Continuous AR chevron path leading cleanly to the elevator doors (`LIFT`). | Last-meter AR chevron alignment arriving directly in front of the `VENDOLITE MACHINE`. |
 
 ---
 

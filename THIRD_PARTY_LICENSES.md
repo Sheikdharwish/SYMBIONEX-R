@@ -4,17 +4,9 @@
 
 Full text copies of bundled JavaScript/WebAssembly frontend dependency licenses are preserved verbatim under [`viewer/vendor/LICENSES/`](viewer/vendor/LICENSES/) and [`web/fonts/LICENSES.txt`](web/fonts/LICENSES.txt).
 
----
 
-## 1. Upstream Application Foundation
 
-| Component | Source Repository | Copyright / Maintainer | License | Role in SYMBIONEX-R |
-| --- | --- | --- | --- | --- |
-| **video-3d-map** | `https://github.com/yahyio/video-3d-map` | Copyright (c) 2026 `yahyio` | MIT | Base Python reconstruction pipeline (`core/`), PySide6 desktop GUI (`app.py`), web server foundation (`web_app.py`), phone capture server (`capture/`), and base 3D viewer (`viewer/`) |
-
----
-
-## 2. Bundled Frontend Runtime Dependencies (`viewer/vendor/` & `web/fonts/`)
+## 1. Bundled Frontend Runtime Dependencies (`viewer/vendor/` & `web/fonts/`)
 
 | Component | Version | Copyright Notice | License | Bundled Path |
 | --- | --- | --- | --- | --- |
@@ -30,7 +22,7 @@ Full text copies of bundled JavaScript/WebAssembly frontend dependency licenses 
 
 ---
 
-## 3. External Reconstruction Binaries (Downloaded via `setup_tools.py` into `tools/`)
+## 2. External Reconstruction Binaries (Downloaded via `setup_tools.py` into `tools/`)
 
 These prebuilt executables are downloaded locally by `setup_tools.py` from their official upstream releases (`gitignored`, not redistributed in source commits) and executed strictly as external OS subprocesses:
 
@@ -43,7 +35,7 @@ These prebuilt executables are downloaded locally by `setup_tools.py` from their
 
 ---
 
-## 4. Python Runtime Packages (`requirements.txt`)
+## 3. Python Runtime Packages (`requirements.txt`)
 
 | Package | Requirement | License | Role |
 | --- | --- | --- | --- |

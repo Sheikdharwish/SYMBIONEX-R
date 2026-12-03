@@ -1,296 +1,443 @@
-<p align="center">
-  <img src="branding/logo-full.jpg" alt="SYMBIONEX-R — AI-Catalyzed Spatial Intelligence & Extended Reality Ecosystem" width="460">
-</p>
+<div align="center">
+
+[![SYMBIONEX-R Banner](branding/logo-full.jpg)](branding/logo-full.jpg)
 
 # SYMBIONEX-R
 
-**AI-Catalyzed Spatial Intelligence & Extended Reality Ecosystem**  
-*Reconstruct Reality. Navigate Beyond.*
+### AI-Catalyzed Spatial Intelligence & Extended Reality Ecosystem
 
-Developed and extended by **TECH AVERIX** (Chennai Institute of Technology, Chennai) for **Namma Space — Techfest 2026–27, IIT Bombay**.  
-Built upon open-source photogrammetry, Gaussian Splatting, WebGL visualization, and Recast/Detour spatial navigation (see [Open-Source Acknowledgments](#18-open-source-acknowledgments--licensing) and [`NOTICE.md`](NOTICE.md)).
+*Transform ordinary smartphone videos and multi-view photos into metric 3D textured meshes, photorealistic 3D Gaussian Splats, walkable Detour NavMeshes, 2D indoor maps, and interactive browser navigation — with zero cloud GPU hosting costs.*
 
-- **Live Public Web Showcase (Vercel):** **https://symbionex-r.vercel.app**
-- **Source Repository (GitHub):** **https://github.com/Sheikdharwish/SYMBIONEX-R**
+<p>
+  <a href="https://symbionex-r.vercel.app">
+    <img src="https://img.shields.io/badge/Live_Demo-symbionex--r.vercel.app-0F2942?style=for-the-badge&logo=vercel&logoColor=00E5FF" alt="Live Demo" />
+  </a>
+  <a href="https://youtu.be/WoXE1ixYiqo">
+    <img src="https://img.shields.io/badge/Video_Demo-Watch_on_YouTube-111827?style=for-the-badge&logo=youtube&logoColor=FF4B4B" alt="YouTube Demo" />
+  </a>
+  <a href="https://github.com/Sheikdharwish/SYMBIONEX-R">
+    <img src="https://img.shields.io/badge/GitHub-Sheikdharwish%2FSYMBIONEX--R-0F2942?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="GitHub Repository" />
+  </a>
+</p>
 
----
+<p>
+  <img src="https://img.shields.io/badge/Release-v1.1.0-0B3954?style=flat-square" alt="Release v1.1.0" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-1D4ED8?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/3D_Engine-Three.js_0.180_%2B_Spark_2.2-0891B2?style=flat-square" alt="Three.js + Spark" />
+  <img src="https://img.shields.io/badge/Pathfinding-Recast_%26_Detour_WASM-0F766E?style=flat-square" alt="Recast Detour WASM" />
+  <img src="https://img.shields.io/badge/Reconstruction-COLMAP_%2B_OpenMVS_%2B_Brush-1E3A8A?style=flat-square" alt="COLMAP OpenMVS Brush" />
+  <img src="https://img.shields.io/badge/Tests-75_Passing-15803D?style=flat-square" alt="Tests Passing" />
+  <img src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" alt="MIT License" />
+</p>
 
-### Two Operating Environments
+<p>
+  <strong>Developed by <a href="AUTHORS.md">TECH AVERIX</a></strong> · Chennai Institute of Technology · Built for <strong>Namma Space Techfest 2026–27</strong> (IIT Bombay)
+</p>
 
-| Environment | Purpose | Where It Runs |
-| --- | --- | --- |
-| **Local Full Workstation (`python web_app.py`)** | Full smartphone video/photo upload, CUDA COLMAP SfM & PatchMatch Dense, OpenMVS meshing, Brush Gaussian Splatting, NavMesh generation, persistent disk POIs, map export, and Wi-Fi phone capture (`8443`) | Windows RTX Workstation (`http://127.0.0.1:8766/`) |
-| **Public Web Showcase (`https://symbionex-r.vercel.app`)** | Unauthenticated judge/visitor interactive access to authorized reconstructed 3D scenes (`deploy/vercel/`), Three.js GLB/Mesh & Spark Splat viewer, browser-side Recast & Detour WASM pathfinding, Fuse.js spatial POI search, indoor floor map, Walk Nav, and Static AR Companion | Vercel Edge CDN (`Root Directory: deploy/vercel`, browser-only WASM) |
+<p>
+  <a href="#application-screenshots">Screenshots</a> ·
+  <a href="#project-overview">Overview</a> ·
+  <a href="#key-features">Features</a> ·
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#technology-stack">Tech Stack</a> ·
+  <a href="#installation-and-setup">Installation</a> ·
+  <a href="#demonstration-video">Demo Video</a>
+</p>
 
-> **Honest Scope:** The public Vercel deployment executes 3D rendering, POI search, and Recast Detour routing entirely inside your browser via WebAssembly using exported scene bundles—**it does not execute native CUDA video reconstruction online** (new uploads/reconstructions run on the local GPU workstation or a separately hosted GPU worker backend; see [`docs/DEPLOYMENT_AND_AR.md`](docs/DEPLOYMENT_AND_AR.md)).
-
----
-
-## Table of Contents
-
-1. [Project Overview](#1-project-overview)
-2. [Problem Statement & Solution](#2-problem-statement--solution)
-3. [Major Implemented Capabilities](#3-major-implemented-capabilities)
-4. [System Architecture](#4-system-architecture)
-5. [End-to-End Reconstruction & Spatial Navigation Workflows](#5-end-to-end-reconstruction--spatial-navigation-workflows)
-6. [Technology Stack](#6-technology-stack)  
-7. [Hardware Requirements](#7-hardware-requirements)
-8. [Installation & Setup](#8-installation--setup)
-9. [Running SYMBIONEX-R](#9-running-symbionex-r)
-10. [Reconstruction Quality Presets](#10-reconstruction-quality-presets)
-11. [POI Management, Search, Indoor Mapping & Desktop Navigation](#11-poi-management-search-indoor-mapping--desktop-navigation)
-12. [Mobile AR Companion & Static Public Deployment](#12-mobile-ar-companion--static-public-deployment)
-13. [Project Directory Structure](#13-project-directory-structure)
-14. [Measured Performance Benchmarks](#14-measured-performance-benchmarks)
-15. [Testing & Integrity Verification](#15-testing--integrity-verification)
-16. [Known Limitations & Roadmap](#16-known-limitations--roadmap)
-17. [Team Information & Competition Scope](#17-team-information--competition-scope)
-18. [Open-Source Acknowledgments & Licensing](#18-open-source-acknowledgments--licensing)
-
----
-
-## 1. Project Overview
-
-**SYMBIONEX-R** converts ordinary smartphone videos and multi-image photo batches of real indoor spaces into metric-scaled, upright interactive 3D digital twins—combining textured OBJ triangle geometry (`model.obj`), 3D Gaussian Splats (`splat.ply`), automatic Recast/Detour Navigation Meshes (`navmesh.bin`), persistent Points of Interest (`pois.json`), automatic 2D floor maps (`floor_map.png`), obstacle-aware pathfinding, and standalone static export—entirely locally on a Windows workstation without cloud uploads.
+</div>
 
 ---
 
-## 2. Problem Statement & Solution
+> [!IMPORTANT]
+> ### Two Complementary Runtime Environments
+> - **Local Workstation (`http://127.0.0.1:8765` / `:8766` via `python web_app.py` or `python app.py`):** Runs full end-to-end 3D reconstruction (`FFmpeg` → `COLMAP 4.2.0 CUDA` → `OpenMVS 2.4.0` → `Brush 0.3.0` → `Recast NavMesh`) on local Windows hardware, including guided Wi-Fi phone capture (`:8443`).
+> - **Public Cloud Showcase ([`symbionex-r.vercel.app`](https://symbionex-r.vercel.app)):** Zero-backend static CDN bundle (`deploy/vercel/`) serving **12 reconstructed scenes** (`176.68 MB` quantized `.glb`, `.spz` Gaussian Splats, `navmesh.bin`, POIs, and floor maps) directly in your browser via WebGL2 and WebAssembly.
 
-- **Problem:** Non-technical users capturing indoor spaces with smartphones face complex multi-tool photogrammetry workflows, multi-hour processing times on consumer laptops, unoriented raw meshes unsuitable for walking, and zero built-in spatial search or walkable floor routing.
-- **SYMBIONEX-R Solution:** Unifies **video/photo capture → GPU camera pose estimation → dense meshing + Gaussian Splatting → metric upright orientation → Recast NavMesh + 2D floor map + Fuse.js POI search + collision-aware 3D navigation** behind one industrial-grade local Studio UI (`http://127.0.0.1:8766/`) and desktop shell, accelerated via motion-aware keyframing, stage caching, and compact GPU splat planning.
+### Platform Navigation & Quick Links
 
----
+| Subsystem | Core Stack | Repository Path | Primary Role |
+| --- | --- | --- | --- |
+| **Live Web Showcase** | Three.js `0.180`, Spark `2.2`, Detour WASM | [`deploy/vercel/`](deploy/vercel/) | Instant browser playback of 12 scenes at [symbionex-r.vercel.app](https://symbionex-r.vercel.app) |
+| **Reconstruction Engine** | Python `3.10+`, COLMAP CUDA, OpenMVS, Brush | [`core/`](core/) | Adaptive keyframing, SfM, dense meshing, alignment, and tiled 3DGS |
+| **Spatial Navigation** | Recast/Detour WASM, Fuse.js `7.5`, Pillow | [`navigation/`](navigation/) | Walkable NavMesh generation, 2D floor plans, POIs, and turn routing |
+| **Workstation Servers** | `ThreadingHTTPServer`, PySide6, HTTPS TLS | [`web_app.py`](web_app.py), [`app.py`](app.py), [`capture/`](capture/) | Web studio REST API, desktop GUI, and LAN mobile capture |
+| **3D & AR Studio UI** | HTML5/ES Modules, Web Workers | [`viewer/`](viewer/), [`web/`](web/) | Hybrid Mesh/Splat viewer, 2D Indoor Map, and Mobile AR Companion |
 
-## 3. Major Implemented Capabilities
-
-- **Local Video & Photo 3D Reconstruction (`core/`):** Accepts single smartphone videos (`.mp4`, `.mov`, `.m4v`, `.avi`, `.mkv`, `.webm`) or `8+` photographs (`.jpg`, `.jpeg`, `.png`, `.webp`) and builds `model.obj` + `splat.ply` + optional `geometry/primitives.obj`.
-- **Ultra-Fast Quality-Preserving Engine (`core/controller.py`, `core/cache.py`, `core/frames.py`, `core/tiles.py`):** Motion-aware keyframe selection with SfM fragmentation recovery, `14`-thread `NORMAL_PRIORITY_CLASS` CPU scheduling (`dedicated` mode) alongside `responsive` mode, compact Brush tile planning preventing 12-tile splitting overhead, and `mtime`-independent stage caching (`frames`, `sfm`, `fused`).
-- **Progressive Nav-Ready Mesh Delivery:** Automatically constructs the Recast NavMesh immediately when `model.obj` is ready and opens interactive navigation in the browser while Gaussian Splat training completes in the background.
-- **Automatic Recast & Detour NavMesh (`navigation/`):** Derives floor walkability from `model.obj` (`navmesh.bin`, `navigation_metadata.json`), filtering ceilings and elevated furniture surfaces cleanly.
-- **Persistent POIs & Fuzzy Spatial Search (`navigation/pois.py`, `viewer/navigation/poi-search.js`):** Raycast-placed 3D POI pins (working in both Mesh and Gaussian Splat viewer modes) with separate visual anchor vs. walkable destination point (`pois.json`), searched offline via Fuse.js (`7.5.0`).
-- **Automatic Indoor Floor Mapping & Minimap (`navigation/mapgen.py`, `viewer/navigation/minimap.js`, `fullmap.js`):** Renders top-down metric `floor_map.png` and `occupancy_grid.json` with a live heading/position minimap and expandable full-screen map picker.
-- **Collision-Aware Navigation & Guidance (`viewer/navigation/`):** Constrained pedestrian movement (`moveAlongSurface`), gold turn-by-turn floor path rendering, dynamic off-route recalculation, and optional interactive metric scale calibration.
-- **Mobile AR Companion (`viewer/ar.html`):** Shared scene navigation API (`/api/scenes/<id>/ar`) with camera feed HUD, QR venue pairing (`viewer/qr.html`), reference image-marker alignment, and tracking-loss safety pause *(code implemented; pending physical smartphone venue validation)*.
-- **Static Public Deployment (`navigation/static_export.py`):** Packages any reconstructed scene + NavMesh + POIs + vendor viewer assets into a standalone static web folder (`dist_public/`).
+$$\text{Capture (Video / Wi-Fi Photos)} \longrightarrow \text{Reconstruct (COLMAP + OpenMVS + Brush)} \longrightarrow \text{Align (+Y Floor)} \longrightarrow \text{Build NavMesh (Recast WASM)} \longrightarrow \text{Navigate (3D / 2D / AR)}$$
 
 ---
 
-## 4. System Architecture
+## Application Screenshots
+
+All screenshots below were captured directly from the live deployed application ([https://symbionex-r.vercel.app](https://symbionex-r.vercel.app)) at `1920 × 1080` desktop resolution without visual mockups or UI edits. Click any screenshot to open its full-resolution PNG under `docs/assets/screenshots/`.
+
+### 1. Public Cloud Studio Dashboard (`1920 × 1080`)
+
+[![SYMBIONEX-R Public Cloud Studio Dashboard](docs/assets/screenshots/01-homepage-dashboard.png)](docs/assets/screenshots/01-homepage-dashboard.png)
+
+*Live embedded 3D Gaussian Splat corridor preview (`test_1_20261130-174247`, `349,589 splats`), Active Scene Inspector, synchronized Live Floor Map minimap, floating 3D POI tags, and Spatial Library quick-launch cards.*
+
+---
+
+### 2. Core Studio Views, Indoor Navigation & Mobile AR
+
+| Digital Twin Textured Mesh Studio | Recast/Detour NavMesh & Pathfinding Diagnostics |
+| :---: | :---: |
+| [![3D Digital Twin Studio Textured Mesh Viewer](docs/assets/screenshots/03-digital-twin-studio.png)](docs/assets/screenshots/03-digital-twin-studio.png) | [![Walkable Recast/Detour NavMesh and Pathfinding](docs/assets/screenshots/04-indoor-navigation.png)](docs/assets/screenshots/04-indoor-navigation.png) |
+| Full-screen Three.js viewer exploring `college_cit_20261130-182125` (`836,399 tris`), searchable Fuse.js POI panel, and synchronized floor minimap. | Walkable NavMesh overlay (cyan polygons), computed gold route through doorway geometry, agent settings, metric scale calibration, and `165 fps` telemetry. |
+
+| 3D Gaussian Splatting View (`@sparkjsdev/spark`) | Interactive 2D Indoor Floor Map Mode |
+| :---: | :---: |
+| [![Photorealistic 3D Gaussian Splatting Corridor](docs/assets/screenshots/05-gaussian-splat-view.png)](docs/assets/screenshots/05-gaussian-splat-view.png) | [![Interactive 2D Indoor Navigation Floor Map](docs/assets/screenshots/06-indoor-floor-map.png)](docs/assets/screenshots/06-indoor-floor-map.png) |
+| Photorealistic corridor rendering from `splat.spz` (`349,589 splats`) with floating POI pins (`Room 418`, `kit`, `venting machine`, `Lift`) and Live Floor Map tracking. | Auto-extracted floor boundary, wall/obstacle silhouettes, POI pins, click-anywhere route calculation, and metric scale bar (`2 m`). |
+
+| Mobile AR Companion (`viewer/ar.html`) | Filterable 12-Scene Spatial Library |
+| :---: | :---: |
+| [![Mobile AR Companion Interface](docs/assets/screenshots/07-mobile-ar-companion.png)](docs/assets/screenshots/07-mobile-ar-companion.png) | [![Filtered Spatial Library Catalog](docs/assets/screenshots/08-spatial-library-catalog.png)](docs/assets/screenshots/08-spatial-library-catalog.png) |
+| Marker-frame venue localization, destination POI search, walkable AR route calculation (`Head forward 10.8 m · ETA ~9s`), and floor-aligned path overlay. | Live filtering across `All Scenes`, `Has 3D Splat` (`7 / 12`), `Has POIs`, and `NavMesh Ready` with geometry, camera, and NavMesh telemetry badges. |
+
+---
+
+### 3. Full-Page Public Showcase Layout (`1920 × 1514`)
+
+[![Full-Page Public Cloud Showcase Layout](docs/assets/screenshots/02-dashboard-fullpage.png)](docs/assets/screenshots/02-dashboard-fullpage.png)
+
+*End-to-end overview spanning runtime status pills, Active Scene Inspector, local CLI reproduction snippet, 3D preview viewport, and multi-scene Spatial Library.*
+
+---
+
+## Project Overview
+
+### What SYMBIONEX-R Is
+**SYMBIONEX-R** is a complete spatial computing and indoor navigation platform extending [`yahyio/video-3d-map`](https://github.com/yahyio/video-3d-map) (MIT License) with an adaptive GPU-accelerated reconstruction controller, automated walkable NavMesh extraction, turn-by-turn browser/AR wayfinding, hybrid textured mesh + `.spz` Gaussian Splat playback, and one-command static public deployment.
+
+### The Problem It Solves
+1. **High Cost of Physical Scanning:** Commercial indoor digital twins and navigation maps typically depend on dedicated LiDAR rigs, proprietary cloud subscriptions, and manual CAD clean-up.
+2. **Static 3D Models Lack Navigation Intelligence:** Raw photogrammetry meshes look visual, but cannot guide users through rooms, compute collision-free shortest paths, avoid obstacles, or localize landmarks.
+3. **Cloud GPU Bottlenecks:** Hosting photogrammetry and 3D Gaussian Splatting pipelines in the cloud is expensive and slow over unstable internet uploads.
+
+### How SYMBIONEX-R Solves It
+- **Smartphone-to-Digital-Twin Pipeline:** Captures standard handheld video or Wi-Fi photo bursts and produces metric-aligned `.obj` / `.glb` textured meshes alongside photorealistic 3D Gaussian Splats (`.ply` / `.spz`).
+- **Automated Walkable Space Understanding:** Extracts floor geometry, filters elevated tabletop/shelf islands, builds Recast/Detour WebAssembly NavMeshes, renders dark-theme 2D floor plans (`floor_map.png`), and supports semantic POI tagging.
+- **Split-Compute Deployment:** Runs compute-intensive reconstruction once locally on NVIDIA CUDA/Vulkan GPUs, then exports ultra-compact static bundles (`KHR_mesh_quantization` `.glb` + compressed `.spz` + `navmesh.bin`) playable instantaneously in any modern browser.
+
+---
+
+## Key Features
+
+### Implemented Features
+- **Local Multi-Threaded Studio & Desktop Workstation:**
+  - `ThreadingHTTPServer`-backed web studio (`web_app.py`) with streaming file uploads, real-time job stage progress, dynamic ETA telemetry, hardware profiling (`profiler.py`), and ZIP export.
+  - Native **PySide6** desktop workstation (`app.py`) featuring drag-and-drop video/photo import, CUDA tool readiness checks, and clean cooperative subprocess cancellation.
+- **LAN Guided Wi-Fi Phone Capture Server (`capture/server.py`):**
+  - Auto-generates per-IP self-signed HTTPS certificates (`cryptography`) so mobile Chrome/Safari browsers can stream camera photos directly to the host PC over port `8443`.
+- **Resilient GPU/Adaptive Reconstruction Pipeline (`core/`):**
+  - Motion-aware intelligent keyframing (`frames.py`) + Laplacian blur rejection + automatic uniform-pool recovery (`quality_gate.py`) if sparse SfM camera registration drops.
+  - Content-addressed stage caching (`_cache/` with hardlink reuse) for keyframes, SfM camera models, and dense MVS fused point clouds (`cache.py`).
+  - Automatic NVIDIA GPU pinning (`CUDA_VISIBLE_DEVICES`, `WGPU_ADAPTER_NAME`, `WGPU_BACKEND=vulkan`), tiled Gaussian Splat memory planning (`tiles.py`), Windows pagefile commit pre-allocation (`system.py`), and progressive preview (`mesh_ready` opens before Brush 3DGS finishes).
+- **Interactive 3D Studio, Floor Mapping & Indoor Pathfinding (`navigation/`, `viewer/`):**
+  - Hybrid toggleable **Textured Mesh (`.glb` / `.obj`) + 3D Gaussian Splat (`.spz` / `.ply`)** viewer built on Three.js `0.180.0` and `@sparkjsdev/spark 2.2.0`.
+  - Automated **Recast & Detour WASM** NavMesh generation (`recast_cli.mjs` + Web Worker `navmesh-worker.js`) with elevated island pruning, walkable polygon metrics, and sub-5 ms browser route calculation.
+  - Pedestrian collision-aware **Walk Nav (`WASD`)**, **Orbit**, **Explore (`F`)**, and full-screen **Indoor Map** modes with a synchronized `LIVE FLOOR MAP` minimap.
+  - **Fuse.js `7.5.0`** fuzzy POI search, 14 structured venue categories, interactive 3D anchor + approach picking, two-point metric scale calibration, and JSON import/export.
+- **One-Command Static Web Exporter (`navigation/static_export.py`):**
+  - Quantizes meshes (`KHR_mesh_quantization`), downscales large textures (`--max-tex 2048`), packs compressed `.spz` splats, and generates standalone Vercel deployments (`deploy/vercel/`).
+
+### Partially Implemented Features
+- **Mobile AR Companion (`viewer/ar.html`):** Marker-frame venue coordinate alignment, shared Detour route lookup, turn-by-turn guidance, orientation-sensor listener hooks, and tracking-loss safety pauses are implemented and live on Vercel. Live camera WebXR optical/fiducial tracking inside physical venues requires on-site physical hardware testing and calibrated venue fiducials.
+- **Public Cloud Edits Persistence:** In the static Vercel edition (`?static=1`), user-added POIs and metric scale adjustments persist locally in browser `localStorage` (with JSON export/import), rather than syncing to a shared remote backend database.
+
+### Planned Features (Roadmap)
+- Continuous live camera WebXR / visual relocalization pipeline for multi-room physical venue AR field testing.
+- Multi-floor / vertical level transition graphs (connecting stairwells and elevators across stacked NavMesh layers).
+- Optional collaborative cloud storage adapter for team-shared POIs on public deployments.
+
+---
+
+## System Architecture
+
+SYMBIONEX-R uses a modular Python + Node.js reconstruction & spatial navigation engine locally, paired with a self-contained pure WebGL/WASM viewer bundle that runs identically on localhost and Vercel edge servers.
 
 ```mermaid
-flowchart LR
-    A["Smartphone Video / Photos / Wi-Fi Capture"] --> B["Keyframes & Quality Gate (FFmpeg NVDEC + core/frames.py)"]
-    B --> C["COLMAP 4.2.0 CUDA SfM (SIFT + TF-IDF BoW + Global/Incremental)"]
-    C --> D["CUDA PatchMatch Stereo + OpenMVS 2.4.0 Mesh & 8K Texture"]
-    C --> E["Brush 0.3.0 Vulkan 3D Gaussian Splatting (core/tiles.py)"]
-    D --> F["Metric Upright Alignment (core/orient.py)"]
-    F --> G["Recast & Detour WASM NavMesh + Floor Map + POIs (navigation/)"]
-    E --> H["SYMBIONEX-R Studio & Three.js/Spark Viewport (web/ & viewer/)"]
-    G --> H
-    G --> I["Static Deployment Exporter (navigation.static_export)"]
-    G --> J["Mobile AR Companion (viewer/ar.html)"]
+flowchart TB
+    subgraph Client["Browser & Mobile Interfaces"]
+        StudioUI["Local Web Studio (web/index.html)"]
+        CloudUI["Public Cloud Showcase (deploy/vercel/index.html)"]
+        PhoneUI["Wi-Fi Phone Capture (capture/web/index.html)"]
+        Viewer["3D & Indoor Map Viewer (viewer/index.html)"]
+        ARView["Mobile AR Companion (viewer/ar.html)"]
+    end
+
+    subgraph Server["Local Python Server & Desktop Layer"]
+        WebSrv["StudioHTTPServer (web_app.py - ThreadingHTTPServer)"]
+        QtApp["Desktop Workstation (app.py - PySide6)"]
+        CaptureSrv["LAN HTTPS Capture Server (capture/server.py - Port 8443)"]
+        StaticExp["Static Bundle Exporter (navigation/static_export.py)"]
+    end
+
+    subgraph Recon["Reconstruction Engine (core/)"]
+        Planner["Adaptive Planner & Profiler (controller.py / profiler.py / cache.py)"]
+        Extract["FFmpeg Frame & Blur Extractor (frames.py / photos.py)"]
+        SfM["COLMAP 4.2.0 CUDA SfM + Retrieval (sfm.py / retrieval.py / quality_gate.py)"]
+        MVS["OpenMVS 2.4.0 Mesh + UV Bake + Orient (mvs.py / mesh_clean.py / orient.py)"]
+        GS["Brush 0.3.0 Tiled 3DGS Training (splat.py / tiles.py)"]
+    end
+
+    subgraph Nav["Spatial Navigation Engine (navigation/)"]
+        FloorObs["Floor & Obstacle Extraction (floor.py / obstacles.py)"]
+        RecastNode["Recast WASM NavMesh Builder (navmesh.py / recast_cli.mjs)"]
+        MapPOI["2D Floor Map & Turn Routes (mapgen.py / pois.py / routes.py)"]
+    end
+
+    subgraph Artifacts["Filesystem Artifacts (No SQL Database)"]
+        Disk["projects/scene_id/output and navigation"]
+        Vercel["deploy/vercel/projects, scenes.json, viewer"]
+    end
+
+    StudioUI <-->|REST API| WebSrv
+    PhoneUI -->|LAN HTTPS| CaptureSrv
+    QtApp --> Recon
+    WebSrv --> Recon
+    WebSrv --> Nav
+
+    Extract --> SfM --> MVS --> GS
+    Planner -.-> Recon
+    MVS --> FloorObs --> RecastNode --> MapPOI
+
+    MVS --> Disk
+    GS --> Disk
+    MapPOI --> Disk
+
+    Disk --> StaticExp --> Vercel
+    Vercel --> CloudUI
+    Disk --> Viewer
+    Vercel --> Viewer
+    Viewer -->|QR Handoff| ARView
 ```
 
----
-
-## 5. End-to-End Reconstruction & Spatial Navigation Workflows
-
-### Reconstruction Pipeline (`core/pipeline.py`)
-1. **Stage Cache & Keyframing (`core/cache.py`, `core/frames.py`):** Fingerprints raw input bytes (ignoring `mtime`), decodes candidates via FFmpeg (`6 fps`, CUDA NVDEC when present), selects sharp high-parallax keyframes while skipping static pauses/blur, and automatically falls back to uniform frame recovery if SfM coverage fragments.
-2. **Camera Pose Solving (`core/sfm.py`, `core/retrieval.py`):** GPU SIFT extraction (`12,288` features), exhaustive matching (`<= 120` frames) or SIFT TF-IDF BoW pair retrieval (`> 120` frames), focal calibration (`view_graph_calibrator`), `global_mapper` (with incremental fallback), orientation alignment, and `image_undistorter`.
-3. **Dense Stereo & Textured Mesh (`core/mvs.py`, `core/mesh_clean.py`):** CUDA `patch_match_stereo` + `stereo_fusion` → OpenMVS `InterfaceCOLMAP` → `ReconstructMesh` (plus `--reduce-memory 0 --scales 2` `RefineMesh` in `high`) → floating fragment cleanup → `TextureMesh` (`model.obj`, `.mtl`, `.jpg`).
-4. **Metric Alignment & Progressive NavMesh (`core/orient.py`, `navigation/storage.py`):** Levels floor (`y = 0`), aligns dominant walls, scales metrics from user **Camera height** (`1.5 m` walking default), generates `navigation/navmesh.bin` + `floor_map.png`, and signals `mesh_ready` to the UI.
-5. **Tiled 3D Gaussian Splat (`core/tiles.py`, `core/splat.py`):** Checks live free RAM/commit budget (`MIN_FREE_COMMIT_GB = 2.6`), uses `select_tile_plan()` to keep splats in `1–2` seam-free tiles under `16 GB` laptop memory constraints, and writes `output/splat.ply` + `splat_frame.json`.
-
-### Spatial Navigation Workflow (`navigation/` & `viewer/navigation/`)
-1. Load `navmesh.bin`, `floor_regions.json`, `obstacles.json`, and `pois.json` for a scene (`GET /api/scenes/<id>/navigation`).
-2. Search or click a POI destination (exact/fuzzy match via Fuse.js) or click directly on the floor/minimap.
-3. Compute a constrained floor path (`POST /api/scenes/<id>/route` or in-browser Detour `NavMeshQuery`) and walk in collision-aware **Walk Nav** mode (`WASD` / mouse look).
+For detailed API endpoints, pipeline stage telemetry schemas, and progressive readiness triggers, read **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ---
 
-## 6. Technology Stack
+## Technology Stack
 
-| Layer | Technologies Used |
+| Layer | Verified Technologies |
 | --- | --- |
-| **Backend & Orchestration** | Python `3.11+`, `http.server.ThreadingHTTPServer`, `PySide6`, `NumPy`, `SciPy`, `Pillow`, `cryptography` |
-| **3D Reconstruction Engines** | COLMAP `4.2.0` (CUDA SIFT + PatchMatch Stereo), OpenMVS `2.4.0` (CPU meshing/texturing), Brush `0.3.0` (WGPU/Vulkan 3DGS), FFmpeg (NVDEC/CPU) |
-| **3D Rendering & Web UI** | Three.js `0.180.0`, Spark `2.2.0`, HTML5 / CSS3 (`Space Grotesk`, `Inter`, `JetBrains Mono` self-hosted WOFF2) |
-| **Spatial Navigation & Search** | `@recast-navigation/*` `0.44.0` (Recast & Detour WASM), Fuse.js `7.5.0`, `qrcode-generator` `1.4.4`, WebXR / Mobile AR companion (`viewer/ar.html`) |
+| **Frontend** | Vanilla HTML5, CSS3, ES2022 Modules (`viewer/navigation/*.js`, `web/`), Fuse.js `7.5.0`, `qrcode-generator 1.4.4`, self-hosted `@fontsource` fonts (`Space Grotesk`, `Inter`, `JetBrains Mono`) |
+| **Backend & Desktop** | Python `3.10+`, `http.server.ThreadingHTTPServer` (`StudioHTTPServer`), `PySide6 >= 6.7` (Desktop GUI), `cryptography >= 42.0` (LAN TLS certificates) |
+| **AI/ML & 3D Compute** | `COLMAP 4.2.0` (`CUDA` & `nocuda` SfM / PatchMatch), `OpenMVS 2.4.0` (dense reconstruction, mesh refinement, UV texturing), `Brush 0.3.0` (WGPU/Vulkan 3D Gaussian Splatting), `FFmpeg` (`-hwaccel cuda` / CPU), `NumPy >= 1.26`, `SciPy >= 1.11`, `Pillow >= 10.0` |
+| **Data & Persistence** | Filesystem artifact storage (`projects/`, `captures/`, `projects/_cache/`), JSON metadata (`info.json`, `pois.json`, `scenes.json`), binary `navmesh.bin`, browser `localStorage` in static showcase *(no SQL/NoSQL database)* |
+| **3D Visualization** | `Three.js 0.180.0` (`GLTFLoader`, `OBJLoader`, `MTLLoader`, `OrbitControls`, `FirstPersonControls`), `@sparkjsdev/spark 2.2.0` (`.spz` / `.ply` Gaussian Splatting), `KHR_mesh_quantization` binary `.glb` |
+| **Navigation & APIs** | `@recast-navigation/{core,generators,three,wasm}` `0.44.0`, Browser Web Workers (`navmesh-worker.js`), Node.js `recast_cli.mjs`, local JSON REST API (`/api/jobs/*`, `/api/scenes/*`) |
+| **Deployment** | Vercel Static Hosting (`deploy/vercel/vercel.json`, `Content-Security-Policy`, immutable WASM cache headers), `navigation/static_export.py` |
+| **Development Tools** | `esbuild 0.25.0` (`viewer/vendor_src/build_vendor.mjs`), Python `unittest` (`75` automated tests), Playwright (live deployment verification) |
 
 ---
 
-## 7. Hardware Requirements
-
-- **OS:** Windows 10 / 11 x64 (bundled prebuilt COLMAP, OpenMVS, Brush, and FFmpeg releases in `setup_tools.py` target Win64).
-- **Python:** Python `3.10+` (verified on Python `3.11.9`).
-- **Node.js *(optional)*:** Node `20+` (verified on Node v24; required only for headless Recast NavMesh generation from CLI/Python tests or rebuilding `viewer/vendor/`).
-- **RAM & Storage:** `16 GB` RAM recommended (verified on `15.28 GB` RAM with `>= 2.6 GB` committable floor), NVMe SSD with `>= 10–25 GB` free workspace headroom.
-- **GPU:** NVIDIA RTX GPU recommended for CUDA SfM + PatchMatch Stereo (`8 GB` VRAM RTX 5050 Laptop GPU verified; CPU fallback exists when CUDA is unavailable; Brush runs via Vulkan).
-
----
-
-## 8. Installation & Setup
-
-```bash
-# 1. Install Python dependencies
-pip install -r requirements.txt
-
-# 2. Download external reconstruction engines into tools/ (COLMAP, OpenMVS, Brush, FFmpeg)
-python setup_tools.py
-```
-
-- Pass `--no-cuda` on machines without an NVIDIA GPU, or `--force` to re-download engines cleanly.
-- Prebuilt frontend runtime bundles (`three`, `spark`, `recast`, `fuse`, `qrcode`) already live offline in `viewer/vendor/`. To regenerate them from `viewer/vendor_src/`:
-  ```bash
-  cd viewer/vendor_src && npm install && node build_vendor.mjs
-  ```
-
----
-
-## 9. Running SYMBIONEX-R
-
-### Local Spatial Intelligence Web Studio (Recommended)
-```bash
-# Launcher (opens http://127.0.0.1:8766/)
-Launch_SYMBIONEX_R_Web.bat
-
-# Or launch directly via Python (supports --host and --port; default port 8765)
-python web_app.py --host 127.0.0.1 --port 8766
-```
-
-### Windows Desktop GUI & Phone Capture Pairing
-```bash
-# Branded desktop launcher (or legacy Baslat.bat)
-Launch_SYMBIONEX_R.bat
-
-# Or via Python CLI
-python app.py [optional_video_path]
-```
-- **Guided Wi-Fi Phone Capture (`capture/server.py`):** Launchable from the desktop app (**Capture with Phone**), running HTTPS on port `8443` with a local self-signed TLS certificate (`captures/.cert/`) and guided 24-sector QR mobile capture (`viewer/qr.html`, `capture/web/index.html`).
-
-### User Workflow
-1. **01 Import Capture:** Drag & drop 1 smartphone video or `8+` photos into the drop zone.
-2. **02–04 Configure:** Choose **Textured Mesh** (`model.obj`) / **Gaussian Splat** (`splat.ply`), select a **Quality** preset (`Ultra-Fast` recommended), pick **Dedicated Mode** (`14` threads) or **Responsive PC** (`8` threads), and keep **Reuse cache** + **Open Mesh before Splat finishes** enabled.
-3. **Generate & Explore:** Click **Generate 3D Environment**. As soon as `model.obj` + `navmesh.bin` complete, click **Open Nav-Ready 3D Now** (or auto-open) to walk and label POIs while Brush finishes the splat.
-
----
-
-## 10. Reconstruction Quality Presets
-
-Defined in [`core/pipeline.py`](core/pipeline.py):
-
-| Preset | Label | Frame Budget | SfM Max Side | Dense Stereo / MVS | Gaussian Splat Target |
-| --- | --- | --- | --- | --- | --- |
-| **`ultra`** | Ultra-Fast (Quality Preserving) | `2.2` fps (`60–220`) motion-aware | `1920 px` | `1440`/`1280 px`, `4` iters, `12` samples, `8` src, `Refine` off, `8192` tex | `1600`/`1280 px`, `15k` max steps |
-| **`normal`** | Balanced | `2.0` fps (`80–300`) | `1600 px` | `1280 px`, `Refine` off, `8192` tex | `1600 px`, `15k` max steps |
-| **`high`** | Original Max Quality | `4.0` fps (`120–500`) | `2400 px` | `1600 px`, `5` iters, `15` samples, `RefineMesh` on (`1200 px`), `8192` tex | `1920 px`, `30k` max steps |
-| **`fast`** | Fast Preview | `1.5` fps (`40–100`) | `1280 px` | `960 px`, `Refine` off, `4096` tex | `1280 px`, `7k` max steps |
-
----
-
-## 11. POI Management, Search, Indoor Mapping & Desktop Navigation
-
-- **POI Authoring (`viewer/navigation/poi-search.js`, `navigation/pois.py`):** Double-click or use **Add POI** in Studio mode to raycast surfaces (including splat proxy meshes), assign categories (`room`, `furniture`, `door`, `landmark`, `custom`), inspect visual vs. snapped walkable coordinates, and persist changes to `projects/<scene>/navigation/pois.json`.
-- **Fuzzy Search:** Instant client-side Fuse.js search filters POIs by name, aliases, category, and descriptions.
-- **Indoor Mapping (`navigation/mapgen.py`):** Projects `navmesh.bin` floor geometry and pedestrian-level slices into `floor_map.png` + `occupancy_grid.json`, driving both the corner **Live Floor Map** minimap and interactive **Indoor Map** modal (`M` / top bar).
-- **Navigation Modes:** Toggle `Orbit`, `Explore` (`F` free-fly), `Walk Nav` (`F` constrained to NavMesh via Detour), wireframe (`T`), grid (`G`), recenter (`R`), or click any POI → **Navigate Here** for turn-by-turn floor guidance.
-
----
-
-## 12. Mobile AR Companion & Static Public Deployment (Vercel)
-
-- **Live Production Demo:** **https://symbionex-r.vercel.app** (`deploy/vercel/` published from `main`).
-- **Mobile AR Companion (`viewer/ar.html`):** Works both against the local Python API (`/api/scenes/<id>/ar`) and purely in-browser via `?static=1` using client-side Recast WASM routing, shared `pois.json` / `ar_markers.json`, indoor map overlay, compass orientation hook, and tracking-loss pause guard. **Validation status:** verified via API and headless Chrome tests; physical smartphone camera tracking in real indoor venues remains pending field testing.
-- **Static Public Exporter (`navigation/static_export.py`):** Packages authorized scenes into a self-contained static site (`deploy/vercel/` — currently **12 team-captured public scenes**, `176.68 MB` across `319` files, max single asset `29.40 MiB`) with zero runtime Python/GPU dependencies: converting large Wavefront OBJs into quantized binary `.glb` (`KHR_mesh_quantization`, `max_tex_dim=2048`) and compressing Gaussian Splat `.ply` files into `.spz` via Spark WASM alongside `navmesh.bin`, sanitized `info.json`, `pois.json`, `scenes.json`, `vercel.json`, `branding/`, `licenses/`, and a filterable Public Cloud Workstation dashboard without altering original `projects/` files:
-  ```bash
-  # Publish multiple authorized scenes with quantized GLB + SPZ optimization
-  python -m navigation.static_export --scenes college_cit_20261130-182125 test_1_20261130-174247 --out deploy/vercel
-
-  # Legacy single-scene syntax (backward compatible)
-  python -m navigation.static_export <scene_id> dist_public
-  ```
-- **Visitor POI Behaviour in Static Mode:** Published POIs load read-only from JSON; visitor POI edits in public mode persist strictly inside the visitor's browser `localStorage` and do not modify the shared GitHub repository.
-- See [`docs/DEPLOYMENT_AND_AR.md`](docs/DEPLOYMENT_AND_AR.md) and [`SYMBIONEX_R_DEPLOYMENT_REPORT.md`](SYMBIONEX_R_DEPLOYMENT_REPORT.md) for Vercel setup and optional cloud GPU reconstruction architecture.
-
----
-
-## 13. Project Directory Structure
+## Project Structure
 
 ```text
 SYMBIONEX-R/
-├── branding/                  # Official SYMBIONEX-R logo assets, favicons & brand guidelines
-├── capture/                   # Local HTTPS Wi-Fi phone capture server & scan guide UI
-├── core/                      # Reconstruction pipeline, controller, caching, quality gate, SfM, MVS, Brush tiling
-├── deploy/vercel/             # Self-contained Vercel static deployment root (authorized public showcase + GLB + WASM)
-├── docs/                      # Architecture, capture SOP, navigation, benchmarks, deployment & competition docs
-├── navigation/                # Recast/Detour NavMesh builder, 2D floor map gen, POIs, routing, static export
-├── tests/                     # 71 automated unit & contract tests + synthetic & export fixtures
-├── tools/                     # Downloaded Win64 COLMAP, OpenMVS, Brush & FFmpeg executables (gitignored)
-├── viewer/                    # Three.js + Spark 3D Studio, GLTFLoader, Recast Navigation JS/WASM modules, AR companion, QR page
-├── web/                       # Redesigned Obsidian & Gold workstation UI, local WOFF2 fonts & logo emblem
-├── app.py                     # PySide6 Windows desktop GUI
-├── web_app.py                 # Local HTTP API, progressive job manager & static studio host
-├── setup_tools.py             # External engine downloader with Brush SHA-256 verification
-├── Launch_SYMBIONEX_R.bat     # Branded desktop launcher (relative path safe)
-├── Launch_SYMBIONEX_R_Web.bat # Branded Web Studio launcher (http://127.0.0.1:8766/)
-├── Baslat.bat                 # Legacy upstream launcher retained for backward compatibility
-├── pyproject.toml             # Standardized Python project metadata (`symbionex-r`)
-├── requirements.txt           # Core Python dependencies
-├── README.md                  # Primary product documentation
-├── SYMBIONEX_R_DEPLOYMENT_REPORT.md # Measured GitHub & Vercel deployment audit report
-├── LICENSE                    # Preserved upstream MIT license
-├── THIRD_PARTY_LICENSES.md    # Complete third-party dependency & tool licenses
-├── NOTICE.md                  # Provenance & TECH AVERIX extension disclosures
-├── AUTHORS.md                 # Team TECH AVERIX & upstream author acknowledgments
-└── CHANGELOG.md               # Milestone & release history
+├── .github/workflows/ci.yml            # GitHub Actions CI workflow (Windows + Python + Node)
+├── CONTRIBUTING.md                     # Developer guidelines, vendor builds & PR checklist
+├── app.py                              # PySide6 desktop studio GUI & LAN capture host
+├── web_app.py                          # ThreadingHTTPServer studio UI & REST API server
+├── setup_tools.py                      # Windows x64 downloader for COLMAP, OpenMVS, Brush, FFmpeg
+├── pyproject.toml / requirements.txt   # Package definition & verified Python dependencies
+├── .env.example                        # Optional GPU/OpenBLAS runtime overrides (zero secrets needed)
+├── Launch_SYMBIONEX_R.bat / _Web.bat   # Windows one-click desktop and web studio launchers
+│
+├── core/                               # 3D reconstruction & adaptive hardware engine
+│   ├── pipeline.py                     # End-to-end orchestrator, progressive mesh triggers & telemetry
+│   ├── controller.py / profiler.py     # Hardware-aware execution planner, ETAs & GPU stats
+│   ├── cache.py / system.py / tools.py # Stage cache, Windows commit/pagefile guard, GPU env pinning
+│   ├── frames.py / photos.py           # Keyframe extraction, sharpness filter & photo import
+│   ├── sfm.py / retrieval.py           # COLMAP SfM, vocabulary/sequential matching & quality gates
+│   ├── mvs.py / mesh_clean.py / bake.py# OpenMVS meshing, cleaning, texture baking
+│   └── orient.py / splat.py / tiles.py # Ground alignment & tiled WGPU Brush 3DGS training
+│
+├── navigation/                         # Spatial intelligence, NavMesh & static exporter
+│   ├── floor.py / obstacles.py         # Metric floor estimation & obstacle extraction
+│   ├── navmesh.py / recast_cli.mjs     # Headless Recast/Detour WASM generation & island pruning
+│   ├── mapgen.py / pois.py / routes.py # 2D floor map PNGs, POI CRUD & turn-by-turn routes
+│   ├── storage.py                      # Navigation bundle ZIP import/export & metadata
+│   └── static_export.py                # GLB quantization + SPZ splat packer for deploy/vercel
+│
+├── capture/                            # Wi-Fi guided mobile HTTPS capture subsystem
+│   ├── server.py                       # Self-signed TLS capture server (port 8443)
+│   └── web/index.html                  # Mobile capture overlay & batch uploader
+│
+├── web/                                # Local studio frontend (HTML/CSS/self-hosted WOFF2 fonts)
+├── viewer/                             # Interactive 3D + 2D Map + AR Studio frontend
+│   ├── index.html / ar.html / qr.html  # 3D Studio, Mobile AR Companion, QR handoff pages
+│   ├── navigation/*.js                 # Detour worker, minimap, fullmap, Fuse.js search, overlays
+│   ├── vendor/                         # Pre-built Three.js, Spark, Recast WASM, Fuse.js ESM bundles
+│   └── vendor_src/                     # Dependency manifest & esbuild bundle script
+│
+├── deploy/vercel/                      # Production static bundle deployed to symbionex-r.vercel.app
+│   ├── vercel.json / scenes.json       # Vercel routing/CSP headers & 12-scene catalog manifest
+│   ├── index.html / viewer/            # Public Cloud Studio dashboard & static viewers
+│   └── projects/                       # 12 published digital twin scenes (GLB, SPZ, NavMesh, POIs)
+│
+├── docs/                               # Technical guides & live Playwright screenshots
+│   ├── assets/screenshots/             # Genuine 1920x1080 PNG captures from symbionex-r.vercel.app
+│   ├── ARCHITECTURE.md / WORKFLOW.md   # Deep-dive system architecture & operational workflows
+│   ├── INSTALLATION.md / CAPTURE_SOP.md# Local setup troubleshooting & field capture guidelines
+│   └── DEPLOYMENT_AND_AR.md / ...      # Static AR handoff, NavMesh specs & benchmark notes
+│
+├── branding/                           # Visual identity, logos, favicons & brand guidelines
+├── tests/                              # 75 unit & integration tests (core, navigation, capture, web)
+├── LICENSE / NOTICE.md / AUTHORS.md    # MIT license, upstream video-3d-map & TECH AVERIX attribution
+└── THIRD_PARTY_LICENSES.md             # Complete license inventory (BSL/BSD/MIT/Apache/GPL/AGPL binaries)
 ```
 
 ---
 
-## 14. Measured Performance Benchmarks
+## Installation and Setup
 
-All benchmarks measured empirically on **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RAM · NVIDIA GeForce RTX 5050 Laptop GPU (8,151 MiB VRAM)** and summarized in [`docs/PERFORMANCE_BENCHMARKS.md`](docs/PERFORMANCE_BENCHMARKS.md):
+For full setup, GPU troubleshooting, and firewall instructions, see **[docs/INSTALLATION.md](docs/INSTALLATION.md)**.
 
-| Capture | Baseline (`high`) | Optimized **`ultra`** Fresh | Nav-Ready Mesh Time | Speedup (Mesh / Total) | NavMesh Verification |
-| --- | ---: | ---: | ---: | --- | --- |
-| **31.1s HD** (`2560×1440`) | `100.2 min` (`6,012s`) | **`10.74 min`** (`644.54s`) | **`7.76 min`** (`465.65s`) | **`12.91×` Mesh · `9.33×` Full** | `22.444 m²` walkable · `15.38m` route OK |
-| **59.9s Indoor** (`478×850`) | `39.6 min` (`2,376s`) | **`7.40 min`** (`444.14s`) | **`3.87 min`** (`232.08s`) | **`10.24×` Mesh · `5.35×` Full** | `33.445 m²` walkable · `6.75m` route OK |
-| **10.0s HD** (`hd_10s.mp4`, Fresh) | `10.9 min` (`655.85s`, MVS-only) | **`6.02 min`** (`361.00s`, Full Hybrid) | **`2.77 min`** (`166.41s`) | **`3.94×` vs MVS baseline** | `7.145 m²` walkable · `6.05m` route OK |
-| **10.0s HD** (`hd_10s_copy.mp4`, Cached Re-upload) | `10.9 min` (`655.85s`) | **`3.73 min`** (`224.07s`) | **`14.37s`** | **`45.64×` vs baseline** (`11.58×` vs cold) | Exact `171,583` tris & `7.145 m²` preserved |
+### 1. Prerequisites
+- **OS:** Windows 10 / 11 (x64) for local reconstruction binaries
+- **Python:** `3.10+`
+- **Node.js:** `18+` (required for backend `recast_cli.mjs` NavMesh generation)
+- **GPU (Recommended):** NVIDIA RTX GPU with updated CUDA & Vulkan drivers (`python setup_tools.py --no-cuda` supported for CPU-only SfM)
 
----
+### 2. Clone & Install Python Dependencies
 
-## 15. Testing & Integrity Verification
+```powershell
+git clone https://github.com/Sheikdharwish/SYMBIONEX-R.git
+cd SYMBIONEX-R
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-```bash
+### 3. Download External Engines (`tools/`)
+
+```powershell
+# Default: Downloads COLMAP 4.2.0 CUDA, OpenMVS 2.4.0, Brush 0.3.0, FFmpeg
+python setup_tools.py
+
+# CPU-only fallback:
+python setup_tools.py --no-cuda
+```
+
+> **Environment Variables:** Zero API keys or database credentials are required. See `.env.example` if you want to override automatic GPU pinning (`CUDA_VISIBLE_DEVICES`, `WGPU_BACKEND=vulkan`, `OPENBLAS_NUM_THREADS`).
+
+### 4. Run Locally
+
+```powershell
+# Option A: Web Workstation Studio (Recommended)
+python web_app.py --host 127.0.0.1 --port 8766
+# Open http://127.0.0.1:8766/
+
+# Option B: PySide6 Desktop App + Wi-Fi Phone Capture (:8443)
+python app.py
+
+# Option C: Windows one-click batch launcher
+.\Launch_SYMBIONEX_R_Web.bat
+```
+
+### 5. Export Static Bundle for Public Vercel Hosting
+
+```powershell
+python -m navigation.static_export --scenes <scene_id_1> <scene_id_2> --out deploy/vercel --max-tex 2048
+```
+
+### 6. Verify with Test Suite
+
+```powershell
 python -m unittest discover -s tests -v
 ```
-- Verified **`71 / 71` automated tests** across `test_capture.py`, `test_core.py`, `test_navigation.py`, `test_optimization.py`, `test_static_export.py`, `test_web_app.py`, and `test_web_frontend.py`.
-- Cross-browser UI and live unauthenticated 12-scene Vercel deployment (`https://symbionex-r.vercel.app`) verified in headless Google Chrome and Microsoft Edge Playwright (`0` console errors, `0` HTTP `>= 400` responses, `0` localhost requests, `0` mobile overflow).
 
 ---
 
-## 16. Known Limitations & Roadmap
+## Demonstration Video
 
-- **Bundled COLMAP Ceres Solver:** Upstream Windows COLMAP `4.2.0` binary ships without CUDA/cuDSS Ceres support, so `global_mapper` bundle adjustment runs on CPU while SIFT and PatchMatch Stereo run on CUDA.
-- **OpenMVS CPU-Only Binaries:** OpenMVS `2.4.0` executes meshing and texturing on CPU; mitigated via 14-thread scheduling and `--reduce-memory 0 --scales 2`.
-- **Mobile AR Physical Venue Validation:** Live AR tracking on physical smartphones in reconstructed venues remains to be field-validated.
-- **Roadmapped Extensions:** Live multi-user waypoint sync, multi-floor stairwell transitions, and server-side semantic object tagging.
+Watch the end-to-end **SYMBIONEX-R ("TECH AVERIX")** walkthrough showing smartphone video capture, local GPU reconstruction, interactive 3D mesh + Gaussian Splat switching, POI search, and walkable indoor routing:
+
+<div align="center">
+
+<a href="https://youtu.be/WoXE1ixYiqo">
+  <img src="https://i.ytimg.com/vi/WoXE1ixYiqo/hqdefault.jpg" alt="SYMBIONEX-R TECH AVERIX YouTube Demonstration" width="600" />
+</a>
+
+<br />
+
+**[Watch Full Demonstration on YouTube](https://youtu.be/WoXE1ixYiqo)** · Direct Embed URL: `https://www.youtube.com/embed/WoXE1ixYiqo`
+
+</div>
 
 ---
 
-## 17. Team Information & Competition Scope
+## Quality Presets & Measured Benchmarks
 
-- **Development Team:** **TECH AVERIX**
-- **Institution:** Chennai Institute of Technology, Chennai
-- **Competition:** **Namma Space — Techfest 2026–27, IIT Bombay**
+Evaluated locally on an **AMD Ryzen 7 260 (8c/16t) · 15.28 GB RAM · NVIDIA GeForce RTX 5050 Laptop GPU (8 GB VRAM)** (`performance_benchmarks.json`):
+
+| Quality Preset | Keyframe Budget | SfM Max Res | Dense MVS Size | Splat Steps | Splat Res | Measured Behavior / Role |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`ultra` (`Ultra-Fast (Quality Preserving)`)** | 60–220 frames (`2.2 fps`) | `1920 px` | `1280 px` (`refine=False`, max tex `8192`) | `15,000` | `1600 px` | Tuned quality-preserving speed preset for RTX GPUs (`~213.5 ms` Studio WASM NavMesh gen observed) |
+| **`fast` (`Fast Preview`)** | 40–100 frames (`1.5 fps`) | `1280 px` | `960 px` (`refine=False`, max tex `4096`) | `7,000` | `1280 px` | Rapid draft preview & spatial boundary verification |
+| **`normal` (`Balanced`)** | 80–300 frames (`2.0 fps`) | `1600 px` | `1280 px` (`refine=False`, max tex `8192`) | `15,000` | `1600 px` | Campus corridors (e.g., `CIT Campus`: `836,399 tris`, `87.125 m²` walkable area) |
+| **`high` (`Original Max Quality`)** | 120–500 frames (`4.0 fps`) | `2400 px` | `1600 px` (`refine=True`, max tex `8192`) | `30,000` | `1920 px` | Highest mesh refinement (`RefineMesh`) and dense multi-material textures |
+
+### Static Public Showcase & Measured Optimization Highlights
+- **12 Published Reconstructed Scenes** (`deploy/vercel/`) totaling `176.68 MB` across `319` static files (`166.08 MB` scene payloads).
+- **Stage Cache & Progressive Acceleration (`hd_10s` `ultra`):** Fresh hybrid run finishes progressive Mesh + NavMesh in `166.41 s` (`0.88 s` NavMesh build, `6.02 min` full hybrid); cached re-runs (`frames` + `sfm` + `fused`) deliver inspectable 3D Mesh + NavMesh in **`14.37 s`** (`-91.4%`).
+- **Web Payload Reduction:** `college_cit_20261130-182125` compresses from `106.7 MB` (`106,713,824` bytes) source `.obj` down to `30.8 MB` (`30,830,436` bytes) quantized `.glb` (`-71.1%`) with `KHR_mesh_quantization` and `2048 px` max textures.
+- **Browser Pathfinding Speed:** Detour WASM route queries run in client Web Workers (e.g., `3.4 ms` verified route query and `165 fps` rendering on desktop Studio capture).
+
+<details>
+<summary>Inspect all 12 live published scenes on symbionex-r.vercel.app (from deploy/vercel/scenes.json)</summary>
+
+| Scene Name | Preset | Triangles | Registered | Walkable Area | POIs | Bundle | Formats | Launch |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| CIT Campus — Main Corridor & Register Office | `Normal` | `836,399` | `300/300` | `87.125 m²` | `2` | `29.51 MB` | `GLB`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/college_cit_20261130-182125/output/model.glb&scene=college_cit_20261130-182125&static=1) |
+| CIT Block Corridor — Room 418 & Lift | `Ultra` | `478,480` | `162/167` | `10.479 m²` | `4` | `24.15 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/test_1_20261130-174247/output/splat.spz&scene=test_1_20261130-174247&static=1) |
+| TECH AVERIX AR Capture Showcase | `Ultra` | `8,919` | `179/179` | — | `0` | `8.45 MB` | `GLB`, `SPZ` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/AR_Navigation_TECH_AVERIX_20261130-165644/output/splat.spz&scene=AR_Navigation_TECH_AVERIX_20261130-165644&static=1) |
+| Indoor Hall & Passage | `Ultra` | `157,590` | `74/132` | `96.514 m²` | `0` | `10.22 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261130-164116&static=1) |
+| Indoor Walkway & Kit Zone | `Fast` | `133,538` | `43/47` | `17.015 m²` | `2` | `5.34 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-114333&static=1) |
+| Indoor Walkway Scan | `Normal` | `212,122` | `74/80` | `6.382 m²` | `2` | `7.54 MB` | `GLB`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529/output/model.glb&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-174529&static=1) |
+| Large Hall & Corridor | `High` | `481,180` | `133/239` | `114.476 m²` | `0` | `19.95 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829/output/splat.spz&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-214829&static=1) |
+| Indoor Hall Reconstruction | `Normal` | `270,608` | `67/120` | `62.380 m²` | `0` | `9.70 MB` | `GLB`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_6_43_04_PM_20261129-184403&static=1) |
+| Long Indoor Wing | `Fast` | `488,896` | `60/83` | `90.086 m²` | `0` | `17.49 MB` | `GLB`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611/output/model.glb&scene=WhatsApp_Video_2026-11-29_at_3_05_58_PM_20261129-175611&static=1) |
+| Corridor Multi-Material Scan | `High` | `595,817` | `114/125` | `22.625 m²` | `0` | `22.45 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261130-002355&static=1) |
+| Corridor Hybrid Scan | `Normal` | `172,822` | `72/80` | `3.953 m²` | `0` | `8.03 MB` | `GLB`, `SPZ`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810/output/splat.spz&scene=WhatsApp_Video_2026-11-26_at_10_52_43_PM_20261129-225810&static=1) |
+| Multi-View Photo Batch (Path 1 & 2) | `Normal` | `87,053` | `17/17` | `3.843 m²` | `2` | `3.25 MB` | `GLB`, `NavMesh` | [Open](https://symbionex-r.vercel.app/viewer/index.html?model=/projects/20261129-150649-1ce1fd_20261129-150650/output/model.glb&scene=20261129-150649-1ce1fd_20261129-150650&static=1) |
+
+</details>
 
 ---
 
-## 18. Open-Source Acknowledgments & Licensing
+## Documentation Index
 
-SYMBIONEX-R is developed and extended by **TECH AVERIX**, building upon **COLMAP** (BSD), **OpenMVS** (AGPL-3.0), **Brush** (Apache-2.0), **FFmpeg** (GPL), **Three.js** (MIT), **Spark** (MIT), **recast-navigation-js** / **Recast & Detour** (MIT / Zlib), **Fuse.js** (Apache-2.0), and **qrcode-generator** (MIT). Original third-party software remains subject to its respective copyright and licensing terms.
+| Document | Scope |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Dual-environment architecture, Mermaid diagrams, REST API contracts & artifact schemas |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | Prerequisites, `setup_tools.py` binary setup, vendor builds & troubleshooting |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Step-by-step usage for Local Studio, Phone Wi-Fi Capture, NavMesh, AR & Vercel export |
+| [docs/CAPTURE_SOP.md](docs/CAPTURE_SOP.md) | Field camera trajectory, lighting, loop closure & frame overlap standard operating procedure |
+| [docs/SPATIAL_NAVIGATION.md](docs/SPATIAL_NAVIGATION.md) | Coordinate alignment, Recast NavMesh tuning, POI search & turn-by-turn routing details |
+| [docs/DEPLOYMENT_AND_AR.md](docs/DEPLOYMENT_AND_AR.md) | Static Vercel deployment security headers, QR handoff & Mobile AR marker frame behavior |
+| [docs/PERFORMANCE_BENCHMARKS.md](docs/PERFORMANCE_BENCHMARKS.md) | Recorded GPU reconstruction benchmarks & static asset compression savings |
+| [docs/COMPETITION_SUBMISSION.md](docs/COMPETITION_SUBMISSION.md) | Competition summary for Namma Space Techfest 2026–27 (IIT Bombay) |
 
-See [`LICENSE`](LICENSE), [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md), [`NOTICE.md`](NOTICE.md), and [`AUTHORS.md`](AUTHORS.md).
+---
+
+## Contributing
+
+Contributions improving photogrammetry robustness, multi-floor spatial routing, or WebXR localization are welcome! Read **[CONTRIBUTING.md](CONTRIBUTING.md)** for full instructions on development setup, testing, and regenerating frontend vendor bundles:
+
+1. Fork this repository and create a dedicated feature branch.
+2. Run existing unit checks (`python -m unittest discover -s tests -v`) before opening a pull request.
+3. Preserve upstream copyright notices in [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+---
+
+## License & Acknowledgments
+
+- **License:** Distributed under the [MIT License](LICENSE).
+- **Upstream Foundation:** Built upon [`yahyio/video-3d-map`](https://github.com/yahyio/video-3d-map) (MIT License — see [NOTICE.md](NOTICE.md)).
+- **Team & Attribution:** Extended by **TECH AVERIX** (Chennai Institute of Technology) — see [AUTHORS.md](AUTHORS.md).
+- **Third-Party Engines:** Bundles MIT/Apache-2.0 JS libraries under `viewer/vendor/LICENSES/` and orchestrates external upstream tools (`COLMAP`, `OpenMVS` AGPL-3.0, `Brush` Apache-2.0, `FFmpeg` GPL) as isolated local subprocesses — see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for complete terms.

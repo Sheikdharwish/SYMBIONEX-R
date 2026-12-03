@@ -26,6 +26,7 @@ venv/
 **/.vercel/
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 /captures/.cert/

@@ -445,6 +445,5 @@ Contributions improving photogrammetry robustness, multi-floor spatial routing, 
 ## License & Acknowledgments
 
 - **License:** Distributed under the [MIT License](LICENSE).
-- **Upstream Foundation:** Built upon [`yahyio/video-3d-map`](https://github.com/yahyio/video-3d-map) (MIT License — see [NOTICE.md](NOTICE.md)).
 - **Team & Attribution:** Extended by **TECH AVERIX** (Chennai Institute of Technology) — see [AUTHORS.md](AUTHORS.md).
 - **Third-Party Engines:** Bundles MIT/Apache-2.0 JS libraries under `viewer/vendor/LICENSES/` and orchestrates external upstream tools (`COLMAP`, `OpenMVS` AGPL-3.0, `Brush` Apache-2.0, `FFmpeg` GPL) as isolated local subprocesses — see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for complete terms.

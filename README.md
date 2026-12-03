@@ -116,7 +116,7 @@ All screenshots below show authentic captures of the **SYMBIONEX-R** local GPU w
 ## Project Overview
 
 ### What SYMBIONEX-R Is
-**SYMBIONEX-R** is a complete spatial computing and indoor navigation platform extending [`yahyio/video-3d-map`](https://github.com/yahyio/video-3d-map) (MIT License) with an adaptive GPU-accelerated reconstruction controller, automated walkable NavMesh extraction, turn-by-turn browser/AR wayfinding, hybrid textured mesh + `.spz` Gaussian Splat playback, and one-command static public deployment.
+**SYMBIONEX-R** is a complete spatial computing and indoor navigation platform extending with an adaptive GPU-accelerated reconstruction controller, automated walkable NavMesh extraction, turn-by-turn browser/AR wayfinding, hybrid textured mesh + `.spz` Gaussian Splat playback, and one-command static public deployment.
 
 ### The Problem It Solves
 1. **High Cost of Physical Scanning:** Commercial indoor digital twins and navigation maps typically depend on dedicated LiDAR rigs, proprietary cloud subscriptions, and manual CAD clean-up.
